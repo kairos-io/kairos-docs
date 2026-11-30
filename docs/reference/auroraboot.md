@@ -409,9 +409,9 @@ cloud_config: |
 | `disk.vhd`            | Generate an Azure-compatible VHD image. When set to `true`, the image will be created in VHD format suitable for Azure cloud platform.                                                                                                                                                                |
 | `disk.gce`            | Generate a Google Cloud Engine (GCE) compatible image. When set to `true`, the image will be created in a format suitable for Google Cloud Platform.                                                                                                                                                  |
 | `disk.maas`           | Generate a Canonical MaaS compatible image. Adds a small `COS_CURTIN` partition containing the curtin hook that MaaS runs after writing the image to disk, and compresses the raw output into the `ddgz` format that MaaS `boot-resources create` accepts. See [Installation with Canonical MaaS](/docs/installation/maas). |
-| `disk.boot_active`   | Build the EFI raw disk (and the `disk.vhd`/`disk.gce` images derived from it) with a ready `COS_STATE` partition containing `active.img` and `passive.img` (like an installed system), so the machine boots straight into the active system instead of booting into recovery and running an automatic reset on first boot. `COS_PERSISTENT` is still created on first boot to fill the rest of the disk. The image additionally carries the `COS_STATE` partition (by default room for 3 system images plus filesystem overhead, see `disk.state_slots`), and `after-reset` hooks never run. Cannot be combined with `disk.bios`, `disk.partitions` or `disk.maas`. |
-| `disk.state_slots`   | With `disk.boot_active`, size the `COS_STATE` partition for `1` (`active.img` only, no in-place upgrade), `2` (`active.img` plus room for one upgrade, which creates `passive.img`) or `3` (default: `active.img`, `passive.img` and the upgrade transition image) system images, plus about 10% for ext4 overhead. `disk.state_size` still wins when set. With `1`, in-place `kairos-agent upgrade` runs out of space, so replace nodes instead of upgrading them. |
-| `disk.no_recovery`   | With `disk.boot_active`, do not create the `COS_RECOVERY` partition. Active boots do not need it, but `kairos-agent reset`, `upgrade --recovery` and the recovery boot entry are unavailable, and `kairos-agent upgrade` expects a recovery partition, so this requires `disk.state_slots=1`. Meant for images whose nodes are replaced rather than upgraded, for example Cluster API machines. `disk.recovery_image_size` still sets the system image size. |
+| `disk.boot_active`    | Build the EFI raw disk, and the `disk.vhd` and `disk.gce` images made from it, with `COS_STATE` already filled like an installed system, so the machine boots straight into the active system instead of booting into recovery and resetting on first boot. `COS_PERSISTENT` is still created on first boot and takes the rest of the disk. `after-reset` hooks never run. Cannot be combined with `disk.bios`, `disk.partitions`, `disk.maas` or `iso.extensions`. See [Boot straight into the active system](#boot-straight-into-the-active-system). |
+| `disk.state_slots`    | With `disk.boot_active`, size `COS_STATE` for `1`, `2` or `3` system images (default `3`), plus about 10% for filesystem overhead. `disk.state_size` still wins when set. See [State slots](#state-slots). |
+| `disk.no_recovery`    | With `disk.boot_active`, do not create the `COS_RECOVERY` partition. Requires `disk.state_slots=1`. Such a node cannot be reset or upgraded in place. `disk.recovery_image_size` still sets the size of the system images. See [Single image nodes](#single-image-nodes). |
 
 To use the configuration file with AuroraBoot, run AuroraBoot specifying the file or URL of the config as first argument:
 
@@ -856,6 +856,70 @@ AuroraBoot writes two artifacts to the mounted directory: the uncompressed `kair
 Note that for creating raw images, the `--privileged` flag is used as the process creates loop devices, which
  requires elevated privileges. This is not needed for the other methods of using AuroraBoot.
 :::
+
+#### Boot straight into the active system
+
+By default a raw disk boots into recovery on first boot, partitions the disk and resets into the active system. With `disk.boot_active=true` AuroraBoot builds `COS_STATE` ahead of time, so the machine boots into the active system right away and only `COS_PERSISTENT` is created on first boot.
+
+```bash
+docker run --privileged -v /var/run/docker.sock:/var/run/docker.sock \
+  -v $PWD:/aurora --rm -ti quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
+  --debug \
+  --set "disable_http_server=true" \
+  --set "disable_netboot=true" \
+  --set "disk.efi=true" \
+  --set "disk.boot_active=true" \
+  --set "disk.size=16000" \
+  --set "container_image={{< OCI variant="standard" >}}" \
+  --set "state_dir=/aurora"
+```
+
+Set `disk.size` large enough to leave free space after `COS_RECOVERY` and `COS_STATE` for `COS_PERSISTENT`. A disk with no room for it does not finish its first boot.
+
+:::info Versions
+`disk.boot_active`, `disk.state_slots` and `disk.no_recovery` need AuroraBoot v0.29.0 or newer. The messages and boot menu behaviour described below come from the OS image, and need Kairos v4.8.0 or newer.
+:::
+
+##### State slots
+
+`disk.state_slots` sets how many system images `COS_STATE` has room for:
+
+| `disk.state_slots` | `COS_STATE` is sized for | `passive.img` on the new disk | Upgrade in place |
+|---|---|---|---|
+| `1` | `active.img` | no | no |
+| `2` | `active.img` and the image an upgrade is built in | no | yes |
+| `3` (default) | `active.img`, `passive.img` and the image an upgrade is built in | yes | yes |
+
+An upgrade first builds the new system as a transition image next to `active.img`, then moves the old `active.img` to `passive.img` and the transition image to `active.img`. This is why `1` leaves no room for an upgrade. Use `3` unless the nodes are replaced instead of upgraded.
+
+##### Single image nodes
+
+Some setups replace a node with a fresh disk instead of upgrading it, for example nodes managed through Cluster API. For these, a disk with one system image and no recovery partition is a supported configuration:
+
+```bash
+docker run --privileged -v /var/run/docker.sock:/var/run/docker.sock \
+  -v $PWD:/aurora --rm -ti quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
+  --debug \
+  --set "disable_http_server=true" \
+  --set "disable_netboot=true" \
+  --set "disk.efi=true" \
+  --set "disk.boot_active=true" \
+  --set "disk.no_recovery=true" \
+  --set "disk.state_slots=1" \
+  --set "disk.size=16000" \
+  --set "container_image={{< OCI variant="standard" >}}" \
+  --set "state_dir=/aurora"
+```
+
+`disk.no_recovery` requires `disk.boot_active` and `disk.state_slots=1`, because one slot leaves no room for the transition image an upgrade needs. The boot menu lists only the active and fallback entries.
+
+On such a node `kairos-agent reset` and `kairos-agent upgrade` stop at once and say why.
+
+- Reset prints `This node has no recovery partition (it was built with disk.no_recovery), so reset is not supported. Replace the node with a fresh disk.`
+- Upgrade checks the free space on `COS_STATE` before it downloads anything. When the transition image cannot fit, it stops with a message such as `not enough free space on the state partition (/run/initramfs/cos-state) for the upgrade image: 93 MiB free, about 675 MiB needed. This node was built with a single system image and no recovery partition, so there is no room for the upgrade image. Replace the node with a fresh disk.`
+
+The free space check runs on every node before an upgrade. The explanation about the single system image is added when the node has no `COS_RECOVERY` partition, however it came to lack one.
+
 ### Use the config file
 
 Write down an aurora config file as `aurora.yaml`:
