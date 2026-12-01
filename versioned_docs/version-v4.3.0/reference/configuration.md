@@ -18,8 +18,8 @@ The structure of the configuration file is as follows:
 
 # Additional system users
 users:
-- name: "kairos"
-  passwd: "kairos"
+- name: "testuser"
+  passwd: "testuser"
   lock_passwd: true
   groups: [ "admin" ]
   # ssh_authorized_keys:
@@ -714,6 +714,23 @@ localhost:~$ whoami
 testuser
 localhost:~$
 ```
+
+### The built-in `kairos` user
+
+The `kairos` user already exists when the `users:` block runs, because the image creates it earlier in boot. For a user that already exists, only `passwd` and `ssh_authorized_keys` are applied. `lock_passwd` and `groups` are ignored, so you cannot lock the `kairos` user or add it to more groups this way. Use another user name for those.
+
+To add the `kairos` user to extra groups, run `usermod` from a boot stage:
+
+```yaml
+#cloud-config
+stages:
+  boot:
+  - name: "Add kairos to extra groups"
+    commands:
+    - usermod -aG plugdev kairos
+```
+
+The group has to exist in the image. A group that is missing from `/etc/group` is skipped without a message.
 
 
 ## Provider configs
