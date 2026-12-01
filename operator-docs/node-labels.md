@@ -108,6 +108,38 @@ prefix, because the next run deletes it. Use a prefix of your own.
 That is what makes `kairos.io/managed: "true"` mean "Kairos nodes only" in
 the examples on the other pages.
 
+## When a node never gets labeled
+
+The operator labels a node the first time by running a one-off Job named
+`kairos-node-labeler-<node>` on it. Once that Job succeeds the node carries
+`kairos.io/managed=true`, and from then on the node-labeler DaemonSet, which
+selects on that label, keeps the labels up to date.
+
+The operator creates that Job once per node and does not retry it. Kubernetes
+already retries the Pod with its usual back-off, and if the Job still ends up
+`Failed` the cause usually needs a person to look at it: a broken image, a
+missing RBAC binding, a taint the Pod does not tolerate. While the failed Job
+exists the operator treats the node as handled, so the node stays without
+`kairos.io/` labels and every NodeOp or NodeOpUpgrade that selects on them
+skips it.
+
+Find failed labeler Jobs, in whichever namespace the operator runs:
+
+```bash
+kubectl get jobs -A -l app=kairos-node-labeler -o wide
+kubectl logs -n <namespace> job/kairos-node-labeler-<node>
+```
+
+Fix what the logs point at, then delete the Job:
+
+```bash
+kubectl delete job -n <namespace> -l app=kairos-node-labeler,node=<node>
+```
+
+The operator creates a fresh Job the next time it reconciles that Node, which
+happens on the next Node update, usually within a few minutes. Check the
+result with `kubectl get node <node> --show-labels`.
+
 ## Selector examples
 
 Every Kairos node, which is the selector used throughout these docs:
