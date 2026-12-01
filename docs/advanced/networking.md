@@ -55,7 +55,7 @@ stages:
 
 ## Bonding
 
-Bonding setup with Ubuntu can be configured via systemd-networkd (Ubuntu based images) and wicked (openSUSE based images), consider the following examples:
+Bonding can be configured via systemd-networkd (systemd-based images, including openSUSE) and connman (Alpine based images), consider the following examples:
 
 <Tabs>
 <TabItem value="systemd-networkd" label="systemd-networkd">
