@@ -757,7 +757,7 @@ stages:
     - usermod -aG plugdev kairos
 ```
 
-The group has to exist in the image. A group that is missing from `/etc/group` is skipped without a message.
+The group has to exist in the image. If it does not, `usermod` fails with an error and the stage fails with it.
 
 
 ## Provider configs
