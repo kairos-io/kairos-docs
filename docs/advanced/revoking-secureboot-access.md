@@ -146,7 +146,10 @@ docker run --rm -v $PWD/unpacked:/unpacked \
   quay.io/kairos/auroraboot:{{< AuroraBootVersion  >}} \
   build-uki \
   --output-dir /result \
-  --keys /keys \
+  --public-keys /keys \
+  --tpm-pcr-private-key /keys/tpm2-pcr-private.pem \
+  --sb-key /keys/db.key \
+  --sb-cert /keys/db.pem \
   --output-type container \
   --boot-branding "KairosNewUKI" \
   dir:/unpacked
