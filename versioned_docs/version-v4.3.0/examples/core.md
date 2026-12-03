@@ -46,7 +46,7 @@ users:
   - github:mudler
 
 k3s:
-  enable: true
+  enabled: true
 ```
 
 ## Configuring the installation
