@@ -41,6 +41,20 @@ kubectl create -f my-nodeop.yaml
 
 If you use **kubectl apply** with a manifest that only sets `generateName` and omits `metadata.name`, it will fail because `apply` requires a fixed `metadata.name` to target a specific resource. For repeated runs with a `generateName` manifest, use **kubectl create -f** so every run creates a new NodeOp. If you instead want `apply` semantics (updating the same NodeOp over time), define an explicit `metadata.name` and avoid `generateName`.
 
+## Nodes that join later, and several NodeOps
+
+A `NodeOp` is not tied to the nodes that existed when you created it. The controller lists the matching nodes again on every reconcile, at least every five minutes, so a node that joins the cluster later also gets the operation, even if the `NodeOp` finished long ago. This includes the cordon, drain and reboot, if you asked for them. With no `nodeSelector`, every node matches.
+
+`NodeOp`s do not coordinate with each other. `concurrency` and `stopOnFailure` count only the nodes of the one `NodeOp` they are set on. If several `NodeOp`s match the same node, each of them cordons, drains and reboots it, in no guaranteed order. A node that joins later can therefore reboot once for every finished `NodeOp` that matches it, and it can get an old version of a change after the new one.
+
+To keep this under control:
+
+- Delete a `NodeOp` once it has finished. Its Jobs, Pods and ServiceAccount are deleted with it, and a deleted `NodeOp` does nothing on later nodes.
+- Narrow `nodeSelector`, for example by labelling the nodes you have handled and selecting on the label being absent.
+- Put a change that has several steps into one `NodeOp`, so the node is drained and rebooted once.
+- Add a [preflight check](#preflight-checks) that skips nodes already in the target state, so running the `NodeOp` again does nothing.
+- For something every future node needs, such as package versions, put it in the image or in the cloud-config used at install instead.
+
 ## Basic Example
 
 Here's a simple example of a NodeOp resource. The `nodeSelector` below matches
