@@ -81,7 +81,7 @@ Outside Trusted Boot, every scenario on this page, whether the partitions are en
 If either file carries secrets, such as a Kubernetes join token or registry credentials, encrypting `COS_PERSISTENT` does not protect them: they are readable by anyone with the disk. Prefer tokens that expire once the node has joined, for example one created with `k3s token create --ttl 1h`. Cloud config files you place under `/usr/local/cloud-config` live on `COS_PERSISTENT` and are protected when it is encrypted (see [Notes](#notes)).
 :::
 
-Listing `COS_OEM` in `install.encrypted_partitions` encrypts it during installation, but outside Trusted Boot that is only partly supported today: not everything the boot assessment and next-boot selection write to OEM is handled when OEM is encrypted, so do not rely on it in production. Trusted Boot images encrypt both OEM and persistent by default, with the passphrase in the local TPM, and do not have this limit. An encrypted OEM together with a remote KMS on Trusted Boot has not been verified yet.
+Listing `COS_OEM` in `install.encrypted_partitions` encrypts it during installation, but outside Trusted Boot that is only partly supported today: not everything the boot assessment and next-boot selection write to OEM is handled when OEM is encrypted, so do not rely on it in production. Trusted Boot images encrypt both OEM and persistent by default, and seal the disk key to the local TPM. They do not have this limit. An encrypted OEM together with a remote KMS on Trusted Boot has not been verified yet.
 
 ## Requirements
 
@@ -97,26 +97,27 @@ The Kairos encryption design involves three components to manage partitions encr
 
 ### Which method a node uses
 
-Kairos has four encryption methods. You choose one of them yourself with `kcrypt.method: passphrase`: the partitions are encrypted with the passphrase read from `kcrypt.passphrase_file` at install time, and the passphrase is asked for on the console at every boot. It needs no TPM or KMS, and it wins over every other setting, including a configured challenger server. Without that setting, Kairos picks one of the other three, at install time and again at every unlock, from the configuration and from the boot mode:
+Kairos can encrypt partitions in four ways. It tries them in the order below and uses the first one that applies. It makes this choice again at every unlock.
 
-| Method | Selected when | Where the passphrase lives | Also needs |
-| --- | --- | --- | --- |
-| Remote KMS | `kcrypt.challenger.challenger_server` is set, or `kcrypt.challenger.mdns` is `true` | On the KMS, in a Kubernetes Secret referenced by the node's `SealedVolume` | The KMS reachable from the initramfs, so the node needs networking there |
-| TPM with PCR policy | [Trusted Boot](/docs/installation/trustedboot/), and no KMS configured | In the LUKS header, sealed to a signed PCR policy | systemd 252 or higher, and a TPM 2.0 device at `/dev/tpmrm0` |
-| Local TPM NV passphrase | Every other case | In a non-volatile index of the local TPM | A TPM 2.0 device at `/dev/tpmrm0` |
+| Order | Method | Used when | Where the passphrase is kept | Needs |
+| --- | --- | --- | --- | --- |
+| 1 | Passphrase | `kcrypt.method` is `passphrase` | Nowhere. You type it on the console at every boot. | A file named in `kcrypt.passphrase_file` at install time |
+| 2 | Remote KMS | `kcrypt.challenger.challenger_server` is set, or `kcrypt.challenger.mdns` is `true` | On the KMS, in a Kubernetes Secret named by the node's `SealedVolume` | A network connection in the initramfs, so the node can reach the KMS |
+| 3 | TPM with PCR policy | The image uses [Trusted Boot](/docs/installation/trustedboot/) | Not stored. The disk key is sealed to the TPM, which only releases it for a boot that matches the signed policy. | systemd 252 or higher, and a TPM 2.0 device at `/dev/tpmrm0` |
+| 4 | Local TPM NV passphrase | Everything else | In the TPM's non-volatile memory | A TPM 2.0 device at `/dev/tpmrm0` |
 
-The KMS wins over the TPM policy. A Trusted Boot node that names a challenger server uses the remote KMS, not the local PCR policy.
+Because the KMS is tried before the TPM policy, a Trusted Boot node that has a challenger server set uses the KMS.
 
 ### Relation to `systemd-cryptenroll`
 
-Kairos does use `systemd-cryptenroll`. On Trusted Boot it is what enrolls the TPM2 signed-PCR policy into the LUKS header, and Kairos then wipes the password slot so that passphrase cannot open the partition again. Unlock on that path runs `systemd-cryptsetup attach` with `tpm2-device=auto`.
+Kairos uses `systemd-cryptenroll`. On Trusted Boot it adds the TPM policy to the disk. Kairos then removes the password key slot, so the passphrase used during install cannot unlock the disk afterwards. At boot, `systemd-cryptsetup` unlocks the disk through the TPM.
 
-kcrypt is the layer above it that chooses the method, and it covers the two cases `systemd-cryptenroll` alone does not:
+kcrypt adds two things that `systemd-cryptenroll` does not do:
 
-- **Network-bound unsealing.** The passphrase can come from a KMS that holds a `SealedVolume` for the node, so the disk only opens while the KMS is reachable and still serves that TPM. Taking the disk away from that network, or marking the `SealedVolume` as `quarantined`, keeps it closed even if the TPM comes with it.
-- **Images without systemd.** The local TPM NV method reads the passphrase from the TPM and opens the LUKS container directly, so it needs no systemd on the node.
+- It can fetch the passphrase from a KMS over the network. The disk then opens only while the KMS is reachable and still trusts that TPM. If someone takes the disk away, or you set `quarantined` on the node's `SealedVolume`, the disk stays locked even when the TPM goes with it.
+- It works on images without systemd. The local TPM NV method reads the passphrase from the TPM and opens the disk directly.
 
-If you want measured boot on a single machine and nothing more, the TPM with PCR policy method is `systemd-cryptenroll`, reached through the same configuration as the other two.
+If you only want one machine to unlock itself from its own TPM, Trusted Boot without a KMS is enough, and `systemd-cryptenroll` does the work.
 
 ## Offline mode
 
