@@ -50,7 +50,7 @@ You can build unsupported or custom artifacts locally with [git](https://git-scm
 ```bash
 git clone https://github.com/kairos-io/kairos.git
 cd kairos
-docker build --platform linux/arm64 --build-arg BASE_IMG=almalinux:9 --build-arg MODEL=rpi4 --build-arg VERSION=1.0.0 -f images/Dockerfile -t mycustomimage:1.0.0 .
+docker build --platform linux/arm64 --build-arg BASE_IMAGE=almalinux:9 --build-arg MODEL=rpi4 --build-arg VERSION=1.0.0 -f images/Dockerfile -t mycustomimage:1.0.0 .
 ```
 
 :::tip Note
