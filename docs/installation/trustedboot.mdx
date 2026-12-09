@@ -354,7 +354,7 @@ In the AuroraBoot web UI, select Trusted Boot and the ISO output, then select **
 :::warning Secure Boot and the standard install
 The standard install needs Secure Boot off. The standard Hadron images have no signed bootloader, so the firmware does not start them when Secure Boot is on.
 
-For the same reason, think about `--secure-boot-enroll` before you build this ISO. With `force`, systemd-boot enrolls the keys and turns Secure Boot on before Kairos can check for a TPM, so a machine without a TPM can no longer install at all. The default, `if-safe`, does the same on virtual machines. Use `--secure-boot-enroll manual` if the ISO must install on virtual machines without a TPM. AuroraBoot prints a warning when you combine `--standard-iso` with `force` or `if-safe`.
+For the same reason, think about `--secure-boot-enroll` before you build this ISO. With `force`, systemd-boot enrolls the keys and turns Secure Boot on before Kairos can check for a TPM, so a machine without a TPM stops at boot with Secure Boot on, and installs only after you turn Secure Boot off in the firmware settings. The default, `if-safe`, does the same on virtual machines. Use `--secure-boot-enroll manual` if the ISO must install on virtual machines without a TPM. AuroraBoot prints a warning when you combine `--standard-iso` with `force` or `if-safe`.
 :::
 
 ## Installation
