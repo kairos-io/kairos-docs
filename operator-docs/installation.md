@@ -36,7 +36,7 @@ helm install kairos-operator \
   --version {{< OperatorChartVersion >}} \
   --namespace kairos-operator --create-namespace \
   --set leaderElect=false \
-  --set toolImage=my-registry.example.com/auroraboot:v0.24.0 \
+  --set toolImage=my-registry.example.com/auroraboot:v4.9.1 \
   --set sentinelImage=my-registry.example.com/busybox:latest
 ```
 
