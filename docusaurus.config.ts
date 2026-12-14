@@ -122,15 +122,19 @@ const hadronFlavorOptionsV491 = [
   {family: 'hadron', flavor: 'hadron', flavorRelease: 'v0.6.3', label: 'Hadron v0.6.3'},
 ] as const;
 
+const hadronFlavorOptionsV493 = [
+  {family: 'hadron', flavor: 'hadron', flavorRelease: 'v0.6.3', label: 'Hadron v0.6.3'},
+] as const;
+
 const docsVersionCustomFields = {
-  'v4.9.1': {
+  'v4.9.3': {
     registryURL: 'quay.io/kairos',
     hadronFlavorRelease: 'v0.6.3',
     k3sVersion: 'v1.37.3+k3s1',
-    k0sVersion: 'v1.37.3+k0s.0',
-    flavorOptions: hadronFlavorOptionsV491,
-    providerVersion: 'v4.9.1',
-    auroraBootVersion: 'v4.9.1',
+    k0sVersion: 'v1.37.4+k0s.0',
+    flavorOptions: hadronFlavorOptionsV493,
+    providerVersion: 'v4.9.3',
+    auroraBootVersion: 'v4.9.3',
     kairosInitVersion: 'v4.5.0',
   },
   'v4.7.0': {
@@ -424,7 +428,7 @@ const config: Config = {
     image: 'img/Kairos_800x419.png',
     announcementBar: {
       id: 'hadron-linux-out',
-      content: '<a href="https://github.com/kairos-io/kairos/releases/tag/v4.9.1">Kairos v4.9.1</a> is out! 🚀',
+      content: '<a href="https://github.com/kairos-io/kairos/releases/tag/v4.9.3">Kairos v4.9.3</a> is out! 🚀',
       backgroundColor: '#1baaff',
       textColor: '#000000',
       isCloseable: true,
