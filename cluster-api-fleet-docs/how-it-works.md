@@ -15,11 +15,11 @@ Cluster API Provider Kairos Fleet (CAPKF) has two controllers. The `KairosFleetM
 Each Machine has a `KairosFleetMachine`. The current stage is the reason on its `Ready` condition.
 
 <StageFlow stages={[
-  {label: '1 - wait', title: 'Bootstrap data', detail: 'The Machine needs a bootstrap Secret with the key <code>value</code>.'},
-  {label: '2 - claim', title: 'Claim a node', detail: 'From the group in <code>spec.group</code>, keyed on the object UID.'},
-  {label: '3 - apply', title: 'Apply cloud-config', detail: 'Sent unmodified as <code>apply-cloud-config</code>.'},
+  {label: '1 - wait', title: 'Bootstrap data', detail: <>The Machine needs a bootstrap Secret with the key <code>value</code>.</>},
+  {label: '2 - claim', title: 'Claim a node', detail: <>From the group in <code>spec.group</code>, keyed on the object UID.</>},
+  {label: '3 - apply', title: 'Apply cloud-config', detail: <>Sent unmodified as <code>apply-cloud-config</code>.</>},
   {label: '4 - reboot', title: 'Reboot and rejoin', detail: 'Node must be Online with a newer heartbeat.'},
-  {label: '5 - ready', title: 'Provisioned', detail: 'Sets <code>providerID</code> and addresses.'},
+  {label: '5 - ready', title: 'Provisioned', detail: <>Sets <code>providerID</code> and addresses.</>},
 ]} />
 
 On delete, CAPKF releases the node with the key it claimed with, then removes its finalizer. The claimed node ID is stored in the annotation `kairos-fleet.infrastructure.cluster.x-k8s.io/node-id`. The other annotations on the object are bookkeeping. Do not edit them.
@@ -47,13 +47,14 @@ Cluster API matches it against `Node.spec.providerID`. CAPKF never configures th
 | `reboot` ends `Failed` or `Expired` while the node is Online | Sets `RebootFailed`, sends a new reboot after 60 seconds. |
 | Node not back after the reboot | Checks every 15 seconds. No timeout. |
 | AuroraBoot unreachable or other error | Fails the reconcile and retries with backoff. No condition names it. Read the controller log. |
-| Claimed node gone from AuroraBoot | Sets `NodeMissing` and `status.failureReason`. No retry. Delete the Machine. |
+| Claimed node gone from AuroraBoot after the reboot | Sets `NodeMissing` and `status.failureReason`. No retry. Delete the Machine. |
+| Claimed node gone before the reboot | Fails the reconcile and retries, or stays at `ApplyingCloudConfig`. Read the controller log. |
 
-`status.initialization.provisioned` stays true once set. A provisioned node that goes offline shows on `Ready` only.
+`status.initialization.provisioned` stays true once set. CAPKF does not poll a provisioned node, so if it goes offline, `Ready` can stay `Provisioned` for hours. Check the node in AuroraBoot.
 
 ## Delete releases, never resets
 
-The release is a call to AuroraBoot, not a command to the node. The Machine deletes without a release when the `KairosFleetCluster` or its Secret is gone, or has no URL or token, so a Cluster never sticks in `Terminating`. It does the same when AuroraBoot reports the node under another claim key, and logs the node ID. A temporary read error retries instead.
+The release is a call to AuroraBoot, not a command to the node. The Machine deletes without a release when the `KairosFleetCluster` or its Secret is gone, or has no URL or token. It does the same when the node is already gone, or when AuroraBoot reports it under another claim key, and logs the node ID. Any other error, such as AuroraBoot being unreachable, is retried and the finalizer stays, so the Machine waits in `Terminating` until AuroraBoot answers.
 
 ## Next
 

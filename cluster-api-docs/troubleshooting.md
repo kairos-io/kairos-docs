@@ -38,7 +38,7 @@ SECRET=$(kubectl get kairosconfig NAME -n NAMESPACE -o jsonpath='{.status.dataSe
 kubectl get secret "$SECRET" -n NAMESPACE -o jsonpath='{.data.value}' | base64 -d
 ```
 
-A top-level `k0s:` or `k3s:` block shows the rendered distribution. On a node, read `journalctl -u UNIT` for `k0scontroller`, `k0sworker`, `k3s` or `k3s-agent`.
+A top-level `k0s:` or `k3s:` block on a control-plane node, or `k0s-worker:` or `k3s-agent:` on a worker, shows the rendered distribution. On a node, read `journalctl -u UNIT` for `k0scontroller`, `k0sworker`, `k3s` or `k3s-agent`.
 
 ## A machine waits
 
@@ -77,9 +77,9 @@ Decode the bootstrap data and look for `k0s:` or `k3s:`. Set `distribution` to m
 | Reason | Meaning |
 |--------|---------|
 | `NodePushRejected` | The node's kubeconfig failed a shape check. Redeploy the node |
-| `NodePushCAMismatch` | A different CA than the pinned one. Nothing is published |
+| `NodePushCAMismatch` | A different CA than the pinned one. The published kubeconfig is emptied. If the new CA is expected, annotate the `KairosControlPlane` with `controlplane.cluster.x-k8s.io/kubeconfig-repin=true` |
 | `KubeconfigSecretNotOwned` | A `NAME-kubeconfig` Secret exists that this control plane does not own. Delete it |
-| `KubeconfigCertificateExpired` | Replace a control-plane Machine to refresh it |
+| `KubeconfigCertificateExpired` | On an HA control plane, replace a control-plane Machine to refresh it. Never on a single node: the replacement starts a separate, empty cluster |
 
 If nodes cannot reach the management cluster at all, enable the opt-in secure shell (SSH) fallback: `spec.sshFallback.enabled: true` with `identitySecretRef` (key `ssh-privatekey`) and `knownHostsSecretRef` (key `known_hosts`). Defaults are user `kairos`, port 22 and `activateAfter: 15m`, which must exceed 10 minutes. Add the public key through `sshPublicKey` or `githubUser`.
 
@@ -96,7 +96,7 @@ If nodes cannot reach the management cluster at all, enable the opt-in secure sh
 
 | Sign | Action |
 |------|--------|
-| Next joiner not created | It waits for the previous node to register. Read the `KairosControlPlane` message |
+| Next joiner not created | It waits for the previous node to register. The control-plane controller log names the held joiner |
 | k0s on KubeVirt, `Available` but API unreachable | The image likely lacks the start gate. See [High availability](../high-availability#prepare-kubevirt) |
 | `/var/lib/k0s/.kairos-join-refused` on the node | The joiner started its own cluster. Delete its Machine |
 | `WorkloadClusterIdentityChanged` | Membership is frozen. Follow the [runbook](https://github.com/kairos-io/cluster-api-provider-kairos/blob/v0.3.2/docs/HIGH_AVAILABILITY.md#day-2-workload-cluster-identity-and-the-freeze) |

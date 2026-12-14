@@ -34,7 +34,7 @@ install:
   reboot: true
 ```
 
-- The control plane provider creates a `LoadBalancer` Service, `NAME-control-plane-lb`. Set `Cluster.spec.controlPlaneEndpoint` to the address it gets.
+- The control plane provider creates a `LoadBalancer` Service, `CLUSTER-control-plane-lb`, named after the `Cluster`. Set `Cluster.spec.controlPlaneEndpoint` to the address it gets.
 - Set `virtualMachineBootstrapCheck.checkStrategy: none` on the `KubevirtMachineTemplate`. CAPK's default check waits on SSH and never passes.
 - Give each VM its own disks with `dataVolumeTemplates`. One ReadWriteOnce disk attaches to one VM.
 - A single k0s control plane runs in standalone `--single` mode and refuses workers. Use k3s, or three control planes.

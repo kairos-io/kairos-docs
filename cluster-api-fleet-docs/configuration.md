@@ -56,7 +56,7 @@ spec:
 | Field | Required | Meaning |
 |---|---|---|
 | `spec.template.spec.group` | yes | AuroraBoot group to claim from, by name or ID. Minimum length 1. A missing or full group is a wait, not a failure. |
-| `spec.template.metadata` | no | Labels and annotations for each `KairosFleetMachine`. |
+| `spec.template.metadata` | no | Labels and annotations for each worker `KairosFleetMachine`. Control-plane Machines do not get them. |
 
 `providerID` is in the schema but belongs to CAPKF. Leave it out.
 

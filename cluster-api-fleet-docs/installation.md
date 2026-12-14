@@ -36,6 +36,18 @@ clusterctl init \
   --control-plane kairos-io
 ```
 
+## Let nodes reach the management cluster
+
+Control-plane nodes push their kubeconfig to the management API server. Fleet nodes cannot reach its in-cluster address, so set a URL they can reach on the Kairos bootstrap provider, before you create clusters:
+
+```bash
+kubectl -n capi-kairos-bootstrap-system set env \
+  deployment/capi-kairos-bootstrap-controller-manager \
+  KAIROS_MANAGEMENT_API_OVERRIDE=https://MGMT_API_HOST:6443
+```
+
+Without it, `clusterctl get kubeconfig` never succeeds. The [Cluster API installation page](/cluster-api-docs/installation/#let-nodes-reach-the-management-cluster) covers the CA and kind options.
+
 ## Verify
 
 ```bash
