@@ -20,6 +20,8 @@ const sidebars: SidebarsConfig = {
     {type: 'link', label: 'Operator', href: '/operator-docs/'},
     {type: 'link', label: 'Hadron', href: '/hadron-docs/'},
     {type: 'link', label: 'Kubernetes Provider', href: '/provider-kubernetes-docs/'},
+    {type: 'link', label: 'Cluster API Provider', href: '/cluster-api-docs/'},
+    {type: 'link', label: 'Cluster API Fleet Provider', href: '/cluster-api-fleet-docs/'},
   ],
 };
 
