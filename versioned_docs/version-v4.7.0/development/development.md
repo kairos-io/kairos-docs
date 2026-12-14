@@ -27,14 +27,14 @@ Building Kairos is a 2 step process, on the first one we generate the OCI artifa
 To build the OCI artifact you can run a docker build with a given base image that you want your artifact to be based on and a version for internal tracking, for example:
 
 ```bash
-docker build -t kairosDev:v1.0.0 --build-arg VERSION=v1.0.0 --build-arg BASE_IMAGE=@baseImage -f images/Dockerfile .
+docker build -t my-kairos:v1.0.0 --build-arg VERSION=v1.0.0 --build-arg BASE_IMAGE=ubuntu:24.04 -f images/Dockerfile .
 ```
 
 To build a Kairos ISO, you just call AuroraBoot with the generated OCI artifact:
 
 ```bash
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $PWD/build/:/output \
-  quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} build-iso --output /output/ oci:myBaseKairos:v1.0.0
+  quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} build-iso --output /output/ oci:my-kairos:v1.0.0
 ```
 
 You can see example builds in the [monorepo's workflows directory](https://github.com/kairos-io/kairos/tree/master/.github/workflows). `pr.yaml` / `master.yaml` / `release.yaml` at the top level are the three entry points; underneath they compose reusable workflows (`_build-kairos.yaml`, `_build-kairos-init.yaml`, `_build-iso.yaml`, ...) that produce OCI containers across base images, variants and platforms, then convert those into ISOs, Trusted Boot ISOs, Trusted Boot upgrade artifacts, raw disk images and so on.
