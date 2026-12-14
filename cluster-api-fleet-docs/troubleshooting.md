@@ -27,8 +27,8 @@ kubectl logs -n capi-kairos-fleet-system deployment/capi-kairos-fleet-controller
 | `NodeClaimed`, `ApplyingCloudConfig`, `Rebooting` | Normal progress. | None. |
 | `CloudConfigFailed` | `apply-cloud-config` failed or expired. A new command follows in 60 seconds. | See below. |
 | `RebootFailed` | `reboot` failed or expired while the node was online. | Add `reboot` to the node's policy. |
-| `WaitingForNodeRejoin` | No Online heartbeat newer than the reboot. Also shown if a provisioned node goes offline. | See below. |
-| `NodeMissing` | The claimed node is gone from AuroraBoot. No retry. | Delete the Machine. |
+| `WaitingForNodeRejoin` | No Online heartbeat newer than the reboot. | See below. |
+| `NodeMissing` | The claimed node is gone from AuroraBoot after the reboot was sent. No retry. | Delete the Machine. |
 | `Provisioned` | Claimed, configured, online. | None. |
 
 ## Cluster reasons

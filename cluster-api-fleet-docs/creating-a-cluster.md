@@ -38,6 +38,14 @@ kubectl create secret generic auroraboot-admin-token \
   --from-literal=token="$AURORABOOT_ADMIN_TOKEN"
 ```
 
+**A login for the nodes.** The webhook rejects a `KairosConfig` without one, and you need it to read the k3s token later:
+
+```bash
+kubectl create secret generic kairos-user-password \
+  --namespace demo \
+  --from-literal=password="$(openssl rand -base64 32)"
+```
+
 You also need an address for the workload API server: a virtual IP, load balancer or DNS name that reaches the control-plane node. CAPKF does not create it.
 
 ## Apply the manifest
@@ -119,6 +127,12 @@ spec:
   template:
     spec:
       distribution: k3s
+      kubernetesVersion: "v1.36.1+k3s1"
+      userName: kairos
+      userPasswordSecretRef:
+        name: kairos-user-password
+      userGroups:
+        - admin
 ---
 apiVersion: cluster.x-k8s.io/v1beta2
 kind: MachineDeployment
@@ -164,6 +178,12 @@ spec:
     spec:
       role: worker
       distribution: k3s
+      kubernetesVersion: "v1.36.1+k3s1"
+      userName: kairos
+      userPasswordSecretRef:
+        name: kairos-user-password
+      userGroups:
+        - admin
       # Created in the next section, once the control plane is up.
       k3sTokenSecretRef:
         name: demo-k3s-token
@@ -177,7 +197,8 @@ kubectl apply -f cluster.yaml
 ## Watch it come up
 
 ```bash
-kubectl get kairosfleetmachines -n demo -w
+kubectl get kairosfleetmachines -n demo -w \
+  -o custom-columns=NAME:.metadata.name,GROUP:.spec.group,REASON:.status.conditions[0].reason
 ```
 
 A healthy Machine goes through `NodeClaimed`, `ApplyingCloudConfig`, `Rebooting` and `WaitingForNodeRejoin` to `Provisioned`. See [How it works](../how-it-works#the-machine-lifecycle).

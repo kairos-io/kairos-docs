@@ -106,13 +106,13 @@ Use a `MachineDeployment`. A `MachinePool` is refused.
   {label: '4', title: 'Join on the node', detail: <>The unit runs <code>kubeadm join</code> once.</>},
 ]} />
 
-- The controller extends the token while the Machine has no node, for up to 24 hours. After that `BootstrapReady` is `False` with `BootstrapTokenRefreshCapExceeded`. The `MachineHealthCheck` replaces the Machine.
+- The controller extends the token while the Machine has no node, for up to 24 hours. After that `BootstrapReady` is `False` with `BootstrapTokenRefreshCapExceeded`. With the `MachineHealthCheck` above, a Machine with no node is replaced after 30 minutes, well before that cap.
 - A join that did not finish is not retried on the node. Replace the Machine.
 - The token Secret is deleted once the Machine has a `nodeRef`.
 
 ## Customize the join
 
-Set `spec.kubeadm.joinConfiguration` for kubeadm `JoinConfiguration` fields such as `nodeRegistration.kubeletExtraArgs`. The controller owns `discovery`, the node name, one taint and the `providerID` patch. Set `spec.serverAddress` when workers reach the API server at another address, which must be in its certificate.
+Set `spec.kubeadm.joinConfiguration` for kubeadm `JoinConfiguration` fields such as `nodeRegistration.kubeletExtraArgs`. The controller owns `discovery`, one taint and the `providerID` patch. It sets the node name to the Machine name unless you set `nodeRegistration.name`. Set `spec.serverAddress` when workers reach the API server at another address, which must be in its certificate.
 
 The webhook rejects inline tokens, `unsafeSkipCAVerification`, file discovery, control-plane joins and `role: control-plane`. It checks `KairosConfig`, not `KairosConfigTemplate`, so a bad template fails when the `KairosConfig` is created. The [repository guide](https://github.com/kairos-io/cluster-api-provider-kairos/blob/v0.3.2/docs/KUBEADM_WORKERS.md) has the full list and the `--kubeadm-extra-controlplane-kinds` flag for other control-plane kinds.
 

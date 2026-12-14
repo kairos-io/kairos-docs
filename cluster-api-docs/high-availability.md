@@ -42,7 +42,7 @@ spec:
 
 - `Cluster.spec.controlPlaneEndpoint.host` must equal `address`, and on Metal3 so must `Metal3Cluster`'s. Nothing checks this.
 - Without `spec.ha.vip` or an endpoint, `Available` is `False` with `WaitingForVIPOrExternalEndpoint`.
-- Use `hostnamePrefix` in the control-plane `KairosConfigTemplate`, not `hostname`. All nodes boot one image.
+- Leave `hostname` empty in the control-plane `KairosConfigTemplate`. Each node then takes its Machine name. A fixed `hostname` gives every node the same name.
 
 ## Prepare KubeVirt
 
@@ -74,7 +74,7 @@ Nodes join one at a time, so etcd never gains two members at once.
   {label: '3', title: 'Create the next node', detail: 'Repeat until you reach 3 or 5.'},
 ]} />
 
-- A joiner that never comes up holds the rest. The `KairosControlPlane` message names it.
+- A joiner that never comes up holds the rest. The control-plane controller log names it and the reason.
 - Changing `spec.version` replaces nodes one at a time. A new node registers before an old one is removed. Watch `MachinesUpToDate`.
 - A single-node control plane is never replaced this way. See [Upgrades](../upgrades).
 - Machines are named `NAME-` plus 5 random characters. Order by creation time, not name.
@@ -85,7 +85,7 @@ Nodes join one at a time, so etcd never gains two members at once.
 |--------|---------|
 | `EtcdHealthy` `False`, Info | Quorum holds, a member is degraded |
 | `EtcdHealthy` `False`, Warning | One more loss breaks quorum |
-| Machine delete refused | It would leave fewer than a majority healthy |
+| Rollout or scale-down held | Removing a node would leave fewer than a majority healthy. The guard covers only the controller's own deletes. A manual or `MachineHealthCheck` delete still goes through |
 | `EtcdMemberLeaveTimedOut` event | A k0s leave timed out. Check `k0s etcd member-list` and run `k0s etcd leave --peer-address IP` |
 | `WorkloadClusterIdentityChanged` | Membership changes frozen. See the [runbook](https://github.com/kairos-io/cluster-api-provider-kairos/blob/v0.3.2/docs/HIGH_AVAILABILITY.md#day-2-workload-cluster-identity-and-the-freeze) |
 

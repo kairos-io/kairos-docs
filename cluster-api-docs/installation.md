@@ -36,8 +36,10 @@ To pin a version, replace `latest` with `v0.3.2` in both URLs. Keep the `release
 Install both providers:
 
 ```bash
-clusterctl init --bootstrap kairos-io --control-plane kairos-io --infrastructure kubevirt
+clusterctl init --bootstrap kairos-io --control-plane kairos-io --infrastructure vsphere
 ```
+
+Use the infrastructure provider you deploy on. The walkthrough uses vSphere.
 
 `clusterctl init` installs the CAPI version that matches your `clusterctl`. Add `--core cluster-api:v1.13.4` for the tested version.
 
@@ -88,7 +90,7 @@ Notes:
 - If a load balancer in front of that URL uses a certificate from another CA, also set `KAIROS_MANAGEMENT_API_CA_FILE` to a PEM file path or the PEM text.
 - A kind management cluster listens on `127.0.0.1`. Set `networking.apiServerAddress` in the kind config.
 
-Test from a node:
+Once a control-plane node is provisioned, test from it. The CA file only exists on a provisioned node:
 
 ```bash
 curl --cacert /etc/kairos-capi/management-ca.crt https://MGMT_API_HOST:6443/api
