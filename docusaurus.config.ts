@@ -417,6 +417,32 @@ const config: Config = {
         showLastUpdateAuthor: true,
       },
     ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'cluster-api-docs',
+        path: 'cluster-api-docs',
+        routeBasePath: 'cluster-api-docs',
+        sidebarPath: './sidebarsClusterApi.ts',
+        remarkPlugins: [remarkShortcodeCode],
+        editUrl: 'https://github.com/kairos-io/kairos-docs/tree/main/',
+        showLastUpdateTime: true,
+        showLastUpdateAuthor: true,
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'cluster-api-fleet-docs',
+        path: 'cluster-api-fleet-docs',
+        routeBasePath: 'cluster-api-fleet-docs',
+        sidebarPath: './sidebarsClusterApiFleet.ts',
+        remarkPlugins: [remarkShortcodeCode],
+        editUrl: 'https://github.com/kairos-io/kairos-docs/tree/main/',
+        showLastUpdateTime: true,
+        showLastUpdateAuthor: true,
+      },
+    ],
   ],
 
   themeConfig: {
@@ -514,6 +540,14 @@ const config: Config = {
             {
               label: 'Kubernetes Provider Docs',
               to: '/provider-kubernetes-docs/',
+            },
+            {
+              label: 'Cluster API Provider Docs',
+              to: '/cluster-api-docs/',
+            },
+            {
+              label: 'Cluster API Fleet Provider Docs',
+              to: '/cluster-api-fleet-docs/',
             },
           ],
         },

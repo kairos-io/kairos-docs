@@ -47,7 +47,7 @@ More features
 - Configure nodes with a single cloud-init config file for added simplicity
 - Upgrade even in airgap environments with in-cluster container registries
 - Extend your image at runtime or build time with Kubernetes Native APIs
-- Coming soon: CAPI support with full device lifecycle management and more
+- Manage clusters with [Cluster API](/cluster-api-docs/), on virtual machines, bare metal, or a [Kairos fleet](/cluster-api-fleet-docs/)
 - Create private virtual network segments with a full-mesh P2P hybrid VPN network that can stretch up to 10000 km
 
 ## More than a Linux distribution

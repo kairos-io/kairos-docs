@@ -4,6 +4,8 @@ const DOC_MOBILE_SEARCH_PREFIXES = [
   '/quickstart',
   '/hadron-docs',
   '/provider-kubernetes-docs',
+  '/cluster-api-docs',
+  '/cluster-api-fleet-docs',
 ] as const;
 
 export function isDocsMobileSearchRoute(pathname: string): boolean {
