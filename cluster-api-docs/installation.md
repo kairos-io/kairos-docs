@@ -36,8 +36,12 @@ To pin a version, replace `latest` with `v0.3.2` in both URLs. Keep the `release
 Install both providers:
 
 ```bash
+export VSPHERE_USERNAME="administrator@vsphere.local"
+export VSPHERE_PASSWORD="<password>"
 clusterctl init --bootstrap kairos-io --control-plane kairos-io --infrastructure vsphere
 ```
+
+The vSphere provider needs the two variables and has no default for them.
 
 Use the infrastructure provider you deploy on. The walkthrough uses vSphere.
 

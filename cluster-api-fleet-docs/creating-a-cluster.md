@@ -205,8 +205,22 @@ A healthy Machine goes through `NodeClaimed`, `ApplyingCloudConfig`, `Rebooting`
 
 The worker waits at `WaitingForBootstrapData` until its join token exists. When the control-plane Machine is `Provisioned`, read the k3s token on that node and create the Secret. The k0s variant is in the [Cluster API section](/cluster-api-docs/creating-a-cluster/).
 
+Log in as `kairos`. The password is the random one from the Secret:
+
 ```bash
-cat /var/lib/rancher/k3s/server/token
+kubectl get secret kairos-user-password -n demo \
+  -o jsonpath='{.data.password}' | base64 -d
+```
+
+On the node:
+
+```bash
+sudo cat /var/lib/rancher/k3s/server/token
+```
+
+Then:
+
+```bash
 kubectl create secret generic demo-k3s-token \
   --namespace demo \
   --from-literal=token="<value from the node>"
