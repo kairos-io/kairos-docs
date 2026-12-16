@@ -1,0 +1,87 @@
+/* Colours from kairos-io/design packages/design/tokens.json. */
+.figure {
+  --sf-light: #fb9e70;
+  --sf-mid: #ff7442;
+  --sf-orange: #ee5007;
+  --sf-ink: #1c1b24;
+  --sf-surface: #ffffff;
+  --sf-line: #d8d5e0;
+  --sf-sub: #494656;
+  margin: 1.5rem 0 2rem;
+}
+
+[data-theme='dark'] .figure {
+  --sf-ink: #f2f1f5;
+  --sf-surface: #1f1e28;
+  --sf-line: #33313f;
+  --sf-sub: #cbc8d6;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(var(--stage-count), minmax(0, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 1rem 0.9rem 1.1rem;
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-line);
+  border-radius: 4px;
+}
+
+.tile {
+  display: block;
+  width: 2.75rem;
+  height: 1.1rem;
+  margin-bottom: 0.35rem;
+  clip-path: polygon(32% 0, 100% 0, 68% 100%, 0 100%);
+  background: var(--sf-light);
+}
+.tile[data-tone='1'] { background: var(--sf-mid); }
+.tile[data-tone='2'] { background: var(--sf-orange); }
+.tile[data-tone='3'] { background: var(--sf-ink); }
+
+.label {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--sf-sub);
+}
+
+.title {
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sf-ink);
+}
+
+.detail {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--sf-sub);
+}
+
+.caption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--sf-sub);
+}
+
+@media (max-width: 996px) {
+  .flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
