@@ -205,6 +205,7 @@ sync_build_files_from_main() {
         src/components/adopters/ \
         src/components/designs/content.ts \
         static/img/adopters/ \
+        src/components/StageFlow/ \
         provider-kubernetes-docs/ \
         sidebarsProviderKubernetes.ts \
         cluster-api-docs/ \
