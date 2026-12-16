@@ -172,6 +172,14 @@ export const pressItems: PressItem[] = [
 
 export const events: EventItem[] = [
   {
+    dateISO: '2026-12-03',
+    dateLabel: 'Dec 3, 2026',
+    location: 'Paris, FR',
+    title: 'The Pod Is Reproducible. What About the Accelerator Underneath It?',
+    conference: 'Cloud Native AI Summit Europe',
+    url: 'https://www.cloudnative.ai/speakers/paris/morales-de-keukelaere',
+  },
+  {
     dateISO: '2026-11-10',
     dateLabel: 'Nov 10, 2026',
     location: 'Salt Lake City, US',
