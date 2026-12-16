@@ -312,6 +312,16 @@ export const ADOPTER_APPLICATION_URL =
 
 export const adopters: AdopterItem[] = [
   {
+    id: 'cageforge',
+    name: 'CageForge',
+    logo: '/img/adopters/cageforge.png',
+    logoBg: 'light',
+    website: 'https://cageforge.com',
+    issueUrl: 'https://github.com/kairos-io/kairos/issues/6229',
+    useCase:
+      'CageForge, a platform consultancy, runs Kairos in pre-production as a second immutable worker OS next to Talos in a Cozystack-based platform, using Cluster API on Proxmox VE.',
+  },
+  {
     id: 'clastix',
     name: 'CLASTIX',
     logo: '/img/adopters/clastix.svg',
