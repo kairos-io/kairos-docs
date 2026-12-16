@@ -43,7 +43,7 @@ spec:
         - entries:
           # See: https://kyverno.io/docs/writing-policies/verify-images/#keyless-signing-and-verification
           - keyless:
-              subject: "https://github.com/kairos-io/provider-kairos/.github/workflows/release.yaml@refs/tags/*"
+              subject: "https://github.com/kairos-io/kairos/.github/workflows/reusable-factory.yaml@refs/tags/*"
               issuer: "https://token.actions.githubusercontent.com"
               rekor:
                 url: https://rekor.sigstore.dev
