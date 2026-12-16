@@ -206,7 +206,11 @@ sync_build_files_from_main() {
         src/components/designs/content.ts \
         static/img/adopters/ \
         provider-kubernetes-docs/ \
-        sidebarsProviderKubernetes.ts
+        sidebarsProviderKubernetes.ts \
+        cluster-api-docs/ \
+        sidebarsClusterApi.ts \
+        cluster-api-fleet-docs/ \
+        sidebarsClusterApiFleet.ts
     npm ci
     log "INFO" "Build files synced and dependencies installed"
 }
