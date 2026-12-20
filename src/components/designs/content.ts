@@ -172,6 +172,14 @@ export const pressItems: PressItem[] = [
 
 export const events: EventItem[] = [
   {
+    dateISO: '2027-01-31',
+    dateLabel: 'Jan 31, 2027',
+    location: 'Brussels, BE',
+    title: 'The Heterogeneous Fleet: The RISC-V Chapter',
+    conference: 'FOSDEM',
+    url: 'https://fosdem.org/2027/schedule/event/fosdem-2027-12508-the-heterogeneous-fleet-the-risc-v-chapter/',
+  },
+  {
     dateISO: '2026-11-10',
     dateLabel: 'Nov 10, 2026',
     location: 'Salt Lake City, US',
