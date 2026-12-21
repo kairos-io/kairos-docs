@@ -107,11 +107,11 @@ This applies to `rootfs`, `initramfs`, `mount-failure`, `boot`, `fs`, `reconcile
 
 As those stages are run as part of the system os during different phases and some default configs are shipped with a Kairos system, we add those stages on the fly so they are easily overridable or reverted if one would not want something that ships with KAiros.
 
-For example if we detect that we are running on a VM, [we try to enable the helper services that VM vendors provide](https://github.com/kairos-io/packages/blob/main/packages/static/kairos-overlay-files/files/system/oem/26_vm.yaml) but that may conflict with a user approach of having no superfluous services running. As that config is shipped as part of the base image, its not easy to remove it unless you build a new artifact.
+For example if we detect that we are running on a VM, [we try to enable the helper services that VM vendors provide](https://github.com/kairos-io/kairos/blob/master/kairos-init/pkg/bundled/cloudconfigs/26_vm.yaml) but that may conflict with a user approach of having no superfluous services running. As that config is shipped as part of the base image, its not easy to remove it unless you build a new artifact.
 
 Instead we can revert that by having a config that disables it as soon as possible.
 
-We know that the stage is run during `boot` stage as shown in the [config file](https://github.com/kairos-io/packages/blob/main/packages/static/kairos-overlay-files/files/system/oem/26_vm.yaml) so we could write the following config:
+We know that the stage is run during `boot` stage as shown in the [config file](https://github.com/kairos-io/kairos/blob/master/kairos-init/pkg/bundled/cloudconfigs/26_vm.yaml) so we could write the following config:
 
 ```yaml
 name: "Disable QEMU tools"
