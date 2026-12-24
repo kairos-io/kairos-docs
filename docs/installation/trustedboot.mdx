@@ -318,6 +318,45 @@ efi /EFI/kairos/active.efi
 version {{< KairosVersion >}}
 ```
 
+
+## One ISO for Trusted Boot and standard installs
+
+A Trusted Boot ISO only installs on machines with Secure Boot and a TPM. If you do not know in advance which machines you will install, you can put a standard installer in the same ISO. The machine then picks the install that it can run:
+
+| How the machine boots the ISO | Install |
+|---|---|
+| BIOS (legacy boot), from a CD or a USB stick | Standard |
+| UEFI, Secure Boot on, with a TPM | Trusted Boot |
+| UEFI, Secure Boot off, with or without a TPM | Standard. The Trusted Boot image reboots into the standard installer by itself |
+| UEFI, Secure Boot on, no TPM | None. The boot stops with a message that says to turn Secure Boot off |
+
+On UEFI, the boot menu also has a "standard install, no Trusted Boot" entry. Select it to do a standard install on a machine that could run Trusted Boot.
+
+:::info Requirements
+This needs AuroraBoot v4.9.0 or newer, and a Trusted Boot image from Kairos v4.9.0 or newer. An older Trusted Boot image stops the boot when Secure Boot is off, instead of rebooting into the standard installer.
+:::
+
+Build a standard ISO first, from the regular (not Trusted Boot) image of the same release. Then pass it to `build-uki` with `--standard-iso`:
+
+```bash {class="only-flavors=Ubuntu+24.04,Fedora+40"}
+STANDARD_IMAGE={{< OCI variant="core" >}}
+CONTAINER_IMAGE={{< OCI variant="core" >}}-uki
+# 1. The standard ISO
+docker run -ti --rm -v /var/run/docker.sock:/var/run/docker.sock -v $PWD/standard:/result {{< RegistryURL  >}}/auroraboot:{{< AuroraBootVersion  >}} build-iso --output /result/ $STANDARD_IMAGE
+# 2. The Trusted Boot ISO, with the standard ISO inside it
+docker run -ti --rm -v $PWD/build:/result -v $PWD/keys/:/keys -v $PWD/standard:/standard {{< RegistryURL  >}}/auroraboot:{{< AuroraBootVersion  >}} build-uki -t iso -d /result/ --public-keys /keys --tpm-pcr-private-key $PATH_TO_TPM_KEY --sb-key $PATH_TO_SB_KEY --sb-cert $PATH_TO_SB_CERT --standard-iso /standard/$STANDARD_ISO_NAME $CONTAINER_IMAGE
+```
+
+Replace `$STANDARD_ISO_NAME` with the name of the ISO file that the first command wrote in `$PWD/standard`. `--standard-iso` works only with `-t iso`.
+
+In the AuroraBoot web UI, select Trusted Boot and the ISO output, then select **Also install without Trusted Boot**. AuroraBoot builds the standard ISO from the same base image and puts it in the Trusted Boot ISO. For a Hadron build, use the regular Hadron base image, not `hadron-trusted`, because the same base image is used for both installs. In the API, this is the `standardInstaller` field of `outputs`, and it needs `trustedBoot` and `iso` set too.
+
+:::warning Secure Boot and the standard install
+The standard install needs Secure Boot off. The standard Hadron images have no signed bootloader, so the firmware does not start them when Secure Boot is on.
+
+For the same reason, think about `--secure-boot-enroll` before you build this ISO. With `force`, systemd-boot enrolls the keys and turns Secure Boot on before Kairos can check for a TPM, so a machine without a TPM stops at boot with Secure Boot on, and installs only after you turn Secure Boot off in the firmware settings. The default, `if-safe`, does the same on virtual machines. Use `--secure-boot-enroll manual` if the ISO must install on virtual machines without a TPM. AuroraBoot prints a warning when you combine `--standard-iso` with `force` or `if-safe`.
+:::
+
 ## Installation
 
 The installation process is performed as usual and the [Installation instructions](/docs/installation/) can be followed, however the difference is that user-data will be automatically encrypted (both the OEM and the persistent partition) by using the TPM chip and the Trusted Boot mechanism.
