@@ -135,7 +135,7 @@ const docsVersionCustomFields = {
     flavorOptions: hadronFlavorOptionsV493,
     providerVersion: 'v4.9.3',
     auroraBootVersion: 'v4.9.3',
-    kairosInitVersion: 'v4.5.0',
+    kairosInitVersion: 'v4.9.3',
   },
   'v4.7.0': {
     registryURL: 'quay.io/kairos',
@@ -145,7 +145,7 @@ const docsVersionCustomFields = {
     flavorOptions: hadronFlavorOptionsV470,
     providerVersion: 'v4.7.0',
     auroraBootVersion: 'v4.7.0',
-    kairosInitVersion: 'v4.5.0',
+    kairosInitVersion: 'v4.7.0',
   },
 } as const;
 
