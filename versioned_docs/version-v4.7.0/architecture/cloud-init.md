@@ -24,9 +24,8 @@ When an action is done (install, upgrade, reset) several default directories in 
 The directories and the order in which they are read and merged, is as shown below, from first to last. Notice that any values found in different directories will override existing ones in previous directories.
 
  - /run/initramfs/live (Only available on LiveCD/Netboot)
- - /usr/local/cloud-config
  - /etc/kairos
- - /etc/elemental (deprecated)
+ - /usr/local/cloud-config
  - /oem
 
 This means that you could ship an ISO with a bundled config (see [Automated install](/docs/installation/automated) or [Auroraboot](/docs/reference/auroraboot) to see how) that adds a generic configuration that you want everywhere, and using userdata you can then overwrite the default config if needed per node/datacenter/deployment, as the useradata is read and stored into `/oem` it will be read later in the process and overwrite whatever you shipped on the defaults bundled with the ISO.
