@@ -11,82 +11,45 @@ This guide focuses on customizing Kairos images. For a complete guide on creatin
 :::tip Is a Dockerfile the right mechanism?
 Rebuilding the image is one of four ways to extend a node, next to system extensions, bundles and providers. See [Choosing how to extend Kairos](/docs/advanced/choosing-how-to-extend/) for a comparison.
 :::
-Kairos is an open source, container-based operating system. To modify Kairos and add a package, you'll need to build a container image from the [Kairos images](/docs/reference/image_matrix). Here's an example with Docker which adds `figlet`:
+Kairos is an open source, container-based operating system. To modify Kairos and add software, you build a container image on top of one of the [Kairos images](/docs/reference/image_matrix).
+
+The published images are based on Hadron, which has no package manager. Add software by copying it into the image, for example a static binary from another image. Here's an example with Docker which adds `jq`:
 
 ```dockerfile
-FROM {{< RegistryURL >}}/opensuse:tumbleweed-standard-amd64-generic-{{< KairosVersion >}}-{{< K3sVersionOCI >}}
+FROM {{< OCI variant="standard" >}}
 
-RUN zypper in -y figlet
-
-RUN export VERSION="my-version"
-RUN envsubst '${VERSION}' </etc/os-release
+COPY --from=ghcr.io/jqlang/jq:1.8.1 /jq /usr/bin/jq
 ```
 
-After creating your Dockerfile, you can build your own image by running the following command:
+To install packages with a distribution's package manager instead (`apt`, `dnf`, `zypper`), start from that distribution and turn it into a Kairos image with `kairos-init`, as shown in [Creating Custom Cloud Images](/docs/advanced/creating_custom_cloud_images/).
+
+After creating your Dockerfile, build your image:
 
 ```bash
-$ docker build -t docker.io/<yourorg>/myos:0.1 .
-Sending build context to Docker daemon  2.048kB
-Step 1/3 : FROM {{< RegistryURL >}}/opensuse:tumbleweed-standard-amd64-generic-{{< KairosVersion >}}-{{< K3sVersionOCI >}}
- ---> 897dc0cddf91
-Step 2/3 : RUN zypper install -y figlet
- ---> Using cache
- ---> d57ff48546e7
-Step 3/3 : RUN MY_VERSION="my-version" >> /etc/os-release
- ---> Running in b7bcb24969f5
-Removing intermediate container b7bcb24969f5
- ---> ca21930a4585
-Successfully built ca21930a4585
-Successfully tagged <your-org>/myos:0.1
+docker build -t docker.io/<your-org>/myos:0.1 .
 ```
 
-Once you have built your image, you can publish it to Docker Hub or another registry with the following command:
+Once you have built your image, publish it to Docker Hub or another registry:
 
 ```bash
-$ docker push <your-org>/myos:0.1
-The push refers to repository [docker.io/<your-org>/myos]
-c58930881bc4: Pushed
-7111ee985500: Pushed
-...
+docker push docker.io/<your-org>/myos:0.1
 ```
 
 You can use your custom image when [upgrading nodes manually](/docs/upgrade/manual), [with Kubernetes](/docs/upgrade/kubernetes) or [specifying it in the cloud-config during installation](/docs/examples/core). Here's how to do it manually with the `kairos-agent` command:
 
-```
-node:/home/kairos # kairos-agent upgrade --source oci:docker.io/<your-org>/myos:0.1
-INFO[2022-12-01T13:49:41Z] kairos-agent version v0.0.1
-INFO[2022-12-01T13:49:42Z] Upgrade called
-INFO[2022-12-01T13:49:42Z] Applying 'before-upgrade' hook
-INFO[2022-12-01T13:49:42Z] Running before-upgrade hook
-INFO[2022-12-01T13:49:42Z] deploying image docker.io/oz123/myos:0.1 to /run/initramfs/cos-state/cOS/transition.img
-INFO[2022-12-01T13:49:42Z] Creating file system image /run/initramfs/cos-state/cOS/transition.img
-INFO[2022-12-01T13:49:42Z] Copying docker.io/oz123/myos:0.1 source...
-INFO[0000] Unpacking a container image: docker.io/oz123/myos:0.1
-INFO[0000] Pulling an image from remote repository
-...
-INFO[2022-12-01T13:52:33Z] Finished moving /run/initramfs/cos-state/cOS/transition.img to /run/initramfs/cos-state/cOS/active.img 
-INFO[2022-12-01T13:52:33Z] Upgrade completed
-INFO[2022-12-01T13:52:33Z] Upgrade completed
-
-node:/home/kairos # which figlet
-which: no figlet in (/sbin:/usr/sbin:/usr/local/sbin:/root/bin:/usr/local/bin:/usr/bin:/bin)
-node:/home/kairos # reboot
-
+```bash
+sudo kairos-agent upgrade --source oci:docker.io/<your-org>/myos:0.1
 ```
 
-Now, reboot your OS and ssh again to it to use figlet:
+The new image is used from the next boot. Reboot the node, log in again and run `jq`:
+
+```bash
+sudo reboot
+```
 
 ```
-$ ssh -l kairos node:
-Welcome to Kairos!
-
-Refer to https://kairos.io for documentation.
-kairos@node2:~> figlet kairos rocks!
- _         _                                _        _
-| | ____ _(_)_ __ ___  ___   _ __ ___   ___| | _____| |
-| |/ / _` | | '__/ _ \/ __| | '__/ _ \ / __| |/ / __| |
-|   < (_| | | | | (_) \__ \ | | | (_) | (__|   <\__ \_|
-|_|\_\__,_|_|_|  \___/|___/ |_|  \___/ \___|_|\_\___(_)
+kairos@node:~$ jq --version
+jq-1.8.1
 ```
 
 ## Customizing the Kernel
