@@ -30,7 +30,7 @@ The first step is to create a base container image using [`kairos-init`](https:/
 Here's a basic example of creating a base image:
 
 ```bash
-docker build -t my-custom-image - <<EOF
+docker build -t my-custom-image - <<'EOF'
 ARG BASE_IMAGE=ubuntu:24.04
 
 FROM quay.io/kairos/kairos-init:{{< KairosInitVersion  >}} AS kairos-init
@@ -41,7 +41,7 @@ ARG TRUSTED_BOOT=false
 ARG PROVIDER_NAME=k3s
 #optionally specify provider version
 ARG PROVIDER_VERSION
-ARG VERSION
+ARG VERSION=1.0.0
 
 COPY --from=kairos-init /kairos-init /kairos-init
 RUN /kairos-init -l debug -s install -m "${MODEL}" -t "${TRUSTED_BOOT}" --provider "${PROVIDER_NAME}" --provider-"${PROVIDER_NAME}"-version "${PROVIDER_VERSION}" --version "${VERSION}"
@@ -142,7 +142,7 @@ For Hetzner Cloud deployments, see the [Hetzner Cloud Installation Guide](/docs/
 
 Common issues and solutions:
 
-1. **Disk Size**: Ensure your VM disk is large enough for all partitions. If there isn't enough space, the auro-reset will fail and the VM will never boot into `active_boot` mode.
+1. **Disk Size**: Ensure your VM disk is large enough for all partitions. If there isn't enough space, the auto-reset will fail and the VM will never boot into `active_boot` mode.
 2. **State Partition Size**: If you encounter issues when resetting to a new image, it might be because the state partition is too small. Use the `disk.state_size` option when creating the image to set an appropriate size.
 
 ## Next Steps
