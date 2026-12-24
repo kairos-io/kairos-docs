@@ -16,6 +16,12 @@ on:
         type: boolean
         default: false
 
+# The release script pushes a release/<version> branch and opens a pull
+# request for it, and nothing else.
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   check-releases:
     runs-on: ubuntu-latest

@@ -67,6 +67,7 @@ Below there is a detailed list of the stages available that can be used in the c
 | _fs_                       | This stage is executed when fs is mounted and is guaranteed to have access to the state and persistent partitions ( `COS_STATE`  and  `COS_PERSISTENT` respectively).                                                                                                               |
 | _network_                  | This stage is executed when network is available                                                                                                                                                                                                                                    |
 | _reconcile_                | This stage is executed 5m after boot and periodically each 60m.                                                                                                                                                                                                                     |
+| _first-boot_               | This stage is executed once, on the first boot of an installed node, after bundles are installed and grub options applied, and before the node publishes its bootstrap event. It does not run a second time: `kairos-agent` writes `/usr/local/.kairos/sentinel_firstboot` once the first boot is done. An error in this stage is logged and does not stop the boot.                     |
 | _kairos-install.pre_       | This stage is executed before installation of the OS starts                                                                                                                                                                                                                         |
 | _kairos-uki-install.pre_   | This stage is executed before installation of the OS starts. Only run under Trusted Boot                                                                                                                                                                                            |
 | _kairos-install.after_     | This stage is executed after installation of the OS ends                                                                                                                                                                                                                            |
@@ -107,11 +108,11 @@ This applies to `rootfs`, `initramfs`, `mount-failure`, `boot`, `fs`, `reconcile
 
 As those stages are run as part of the system os during different phases and some default configs are shipped with a Kairos system, we add those stages on the fly so they are easily overridable or reverted if one would not want something that ships with KAiros.
 
-For example if we detect that we are running on a VM, [we try to enable the helper services that VM vendors provide](https://github.com/kairos-io/packages/blob/main/packages/static/kairos-overlay-files/files/system/oem/26_vm.yaml) but that may conflict with a user approach of having no superfluous services running. As that config is shipped as part of the base image, its not easy to remove it unless you build a new artifact.
+For example if we detect that we are running on a VM, [we try to enable the helper services that VM vendors provide](https://github.com/kairos-io/kairos/blob/master/kairos-init/pkg/bundled/cloudconfigs/26_vm.yaml) but that may conflict with a user approach of having no superfluous services running. As that config is shipped as part of the base image, its not easy to remove it unless you build a new artifact.
 
 Instead we can revert that by having a config that disables it as soon as possible.
 
-We know that the stage is run during `boot` stage as shown in the [config file](https://github.com/kairos-io/packages/blob/main/packages/static/kairos-overlay-files/files/system/oem/26_vm.yaml) so we could write the following config:
+We know that the stage is run during `boot` stage as shown in the [config file](https://github.com/kairos-io/kairos/blob/master/kairos-init/pkg/bundled/cloudconfigs/26_vm.yaml) so we could write the following config:
 
 ```yaml
 name: "Disable QEMU tools"
