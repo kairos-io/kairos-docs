@@ -13,7 +13,7 @@ There are different network managers depending on the distro:
 
 - `connman` is available on Alpine-based distribution. By default is enabled on Kairos Alpine flavored variants.
 - The Red Hat family (Fedora, CentOS, Rocky Linux, AlmaLinux, Oracle Linux and RHEL) uses `NetworkManager`, like its base image. `systemd-networkd` is enabled too, but only when the base image ships it.
-- The other systemd-based flavors (openSUSE, Ubuntu, Debian) use `systemd-networkd`.
+- The other systemd-based flavors (Hadron, openSUSE, Ubuntu, Debian) use `systemd-networkd`.
 
 ## Static IP
 
