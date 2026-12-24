@@ -25,7 +25,7 @@ install:
       size: 10000
 ```
 
-The partitions that can be configured are: `oem`, `recovery`, `state` and `persistent`.
+The partitions that can be configured are: `efi`, `oem`, `recovery`, `state` and `persistent`.
 
 `size` is the only key you can set on them. The name, the filesystem label and the filesystem
 are fixed: Kairos finds each of these partitions at `/dev/disk/by-label/COS_*` from the
@@ -33,6 +33,24 @@ initramfs, and the initramfs only carries the drivers for the filesystems the in
 creates. Setting `name`, `label` or `fs` to anything else makes the install fail with an error
 that names the value the installer uses instead. Making the filesystem configurable is tracked
 in [kairos#2159](https://github.com/kairos-io/kairos/issues/2159).
+
+`efi` is the EFI system partition. It defaults to 64MiB and is only created on machines that boot with EFI
+firmware. Some boards keep firmware updates on it and need a bigger one:
+
+```yaml
+#cloud-config
+
+install:
+  device: "/dev/sda"
+  auto: true
+  partitions:
+    efi:
+      size: 512
+```
+
+On a Trusted Boot install the system images live on the EFI partition, so there it defaults to 15GiB, or three
+times the image size when that is bigger. A size set here replaces that value, so leave it unset there unless
+you need more room.
 
 The `fs` key is honored on extra partitions, which Kairos does not mount itself. See below.
 
