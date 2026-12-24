@@ -47,35 +47,35 @@ kata-as-coco-runtime:
   shims:
     qemu-snp:
       containerd:
-        snapshotter: null
+        snapshotter: ""
         forceGuestPull: true
     qemu-tdx:
       containerd:
-        snapshotter: null
+        snapshotter: ""
         forceGuestPull: true
     qemu-coco-dev:
       containerd:
-        snapshotter: null
+        snapshotter: ""
         forceGuestPull: true
     qemu-coco-dev-runtime-rs:
       containerd:
-        snapshotter: null
+        snapshotter: ""
         forceGuestPull: true
     qemu-nvidia-gpu-snp:
       containerd:
-        snapshotter: null
+        snapshotter: ""
         forceGuestPull: true
     qemu-nvidia-gpu-snp-runtime-rs:
       containerd:
-        snapshotter: null
+        snapshotter: ""
         forceGuestPull: true
     qemu-nvidia-gpu-tdx:
       containerd:
-        snapshotter: null
+        snapshotter: ""
         forceGuestPull: true
     qemu-nvidia-gpu-tdx-runtime-rs:
       containerd:
-        snapshotter: null
+        snapshotter: ""
         forceGuestPull: true
 ```
 
