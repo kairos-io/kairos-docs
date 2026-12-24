@@ -12,7 +12,8 @@ By default, Kairos ISOs are configured to automatically get an IP from the netwo
 There are different network managers depending on the distro:
 
 - `connman` is available on Alpine-based distribution. By default is enabled on Kairos Alpine flavored variants.
-- systemd-based flavors are all using `systemd-networkd`
+- The Red Hat family (Fedora, CentOS, Rocky Linux, AlmaLinux, Oracle Linux and RHEL) uses `NetworkManager`, like its base image. `systemd-networkd` is enabled too, but only when the base image ships it.
+- The other systemd-based flavors (Hadron, openSUSE, Ubuntu, Debian) use `systemd-networkd`.
 
 ## Static IP
 
