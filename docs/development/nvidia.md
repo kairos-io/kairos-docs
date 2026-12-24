@@ -158,14 +158,23 @@ echo "" > ./bootloader/extlinux.conf
 
 ### Prepare Partitions
 
-We need to prepare the partitions from the container image we want to boot, in order to achieve this, we can use `osbuilder`, which will prepare the `img` files ready to be flashed for the SDK:
+We need to prepare the partitions from the container image we want to boot. [AuroraBoot](/docs/reference/auroraboot/) prepares the `img` files ready to be flashed for the SDK with `disk.partitions=true`:
 
 ```bash
 cd Linux_for_Tegra
-docker run --privileged -e container_image=$IMAGE -v $PWD/bootloader:/bootloader --entrypoint /prepare_nvidia_orin_images.sh -ti --rm quay.io/kairos/auroraboot:{{< AuroraBootVersion  >}}
+docker run --rm --privileged --platform=linux/arm64 \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$PWD/bootloader:/output" \
+  quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
+  --set "arch=arm64" \
+  --set "container_image=$IMAGE" \
+  --set "state_dir=/output" \
+  --set "disable_http_server=true" \
+  --set "disable_netboot=true" \
+  --set "disk.partitions=true"
 ```
 
-This command should create `efi.img`, `oem.img`, `persistent.img`, `recovery_partition.img`, `state_partition.img` in the `bootloader` directory
+This command creates `efi.img`, `oem.img` and `recovery_partition.img` in the `bootloader` directory. On the first boot, Kairos creates `COS_STATE` and `COS_PERSISTENT` from the remaining disk space through the standard reset flow.
 
 ### Configure the SDK
 
