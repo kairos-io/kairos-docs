@@ -33,7 +33,7 @@ A plain k0s controller does **not** run a kubelet. It won't show up in `kubectl 
 ## What you need
 
 - Two or more machines (bare metal or VMs) on the same network, each with at least 2GB of RAM and 40GB of disk
-- A Kairos **standard** image that bundles k0s. Standard images are published for every release, e.g. `quay.io/kairos/opensuse:leap-15.6-standard-amd64-generic-v3.5.0-k0s-v1.33.3-k0s.0`. ISOs are available from the [Kairos releases page](https://github.com/kairos-io/kairos/releases) — pick an artifact with `standard` and `k0s` in its name.
+- A Kairos **standard** image that bundles k0s. Standard images are published for every release, e.g. `quay.io/kairos/hadron:v0.6.3-standard-amd64-generic-v4.7.0-k0s-v1.37.2-k0s.1`. ISOs are available from the [Kairos releases page](https://github.com/kairos-io/kairos/releases) — pick an artifact with `standard` and `k0s` in its name.
 - A way to boot the machines with the image and a cloud-config: see the [Installation](/docs/installation/) section. The simplest path is booting the ISO and using [manual](/docs/installation/manual) or [automated](/docs/installation/automated) installation.
 
 ## Step 1: Install the first controller
@@ -169,8 +169,8 @@ sudo k0s kubectl get nodes
 
 ```
 NAME              STATUS   ROLES    AGE     VERSION
-worker-9a3f       Ready    <none>   2m      v1.33.3+k0s
-worker-c81d       Ready    <none>   1m      v1.33.3+k0s
+worker-9a3f       Ready    <none>   2m      v1.37.2+k0s
+worker-c81d       Ready    <none>   1m      v1.37.2+k0s
 ```
 
 Remember: controllers only appear in this list if they were installed with `--enable-worker` (workers showing `ROLES: <none>` is also normal — k0s doesn't label them). To list the control plane itself, ask etcd on any controller:
