@@ -146,28 +146,12 @@ If you want to use the original file, identify the `nvme` section ( e.g. `<devic
             <filename> recovery_partition.img </filename>
             <description>  </description>
         </partition>
-        <partition name="COS_STATE" type="data">
-            <allocation_policy> sequential </allocation_policy>
-            <filesystem_type> basic </filesystem_type>
-            <size> @STATE_SIZE@ </size>
-            <allocation_attribute>  0x8 </allocation_attribute>
-            <filename> state_partition.img </filename>
-            <description>  </description>
-        </partition>
         <partition name="COS_OEM" type="data">
             <allocation_policy> sequential </allocation_policy>
             <filesystem_type> basic </filesystem_type>
             <size> @OEM_SIZE@ </size>
             <allocation_attribute>  0x8 </allocation_attribute>
             <filename> oem.img </filename>
-            <description>  </description>
-        </partition>
-        <partition name="COS_PERSISTENT" type="data">
-            <allocation_policy> sequential </allocation_policy>
-            <filesystem_type> basic </filesystem_type>
-            <size> @PERSISTENT_SIZE@ </size>
-            <allocation_attribute>  0x8 </allocation_attribute>
-            <filename> persistent.img </filename>
             <description>  </description>
         </partition>
 ```
@@ -194,9 +178,7 @@ If modifying the partition sizes, you need to replace the size inside the `<size
 ```
 stat -c %s bootloader/efi.img
 stat -c %s bootloader/recovery_partition.img
-stat -c %s bootloader/state_partition.img
 stat -c %s bootloader/oem.img
-stat -c %s bootloader/persistent.img
 ```
 
 If you want to further automate this you can do from the Linux_for_Tegra directory:
@@ -207,15 +189,11 @@ cp flash_l4t_t234_nvme_kairos.tmpl tools/kernel_flash/flash_l4t_t234_nvme_kairos
 
 EFI_IMG_SIZE=`stat -c %s bootloader/efi.img`
 RECOVERY_IMG_SIZE=`stat -c %s bootloader/recovery_partition.img`
-STATE_IMG_SIZE=`stat -c %s bootloader/state_partition.img`
 OEM_IMG_SIZE=`stat -c %s bootloader/oem.img`
-PERSISTENT_IMG_SIZE=`stat -c %s bootloader/persistent.img`
 
-sed -e "s/@ESP_SIZE@/${EFI_IMG_SIZE}/" \
+sed -i -e "s/@ESP_SIZE@/${EFI_IMG_SIZE}/" \
     -e "s/@RECOVERY_SIZE@/${RECOVERY_IMG_SIZE}/" \
-    -e "s/@STATE_SIZE@/${STATE_IMG_SIZE}/" \
     -e "s/@OEM_SIZE@/${OEM_IMG_SIZE}/" \
-    -e "s/@PERSISTENT_SIZE@/${PERSISTENT_IMG_SIZE}/" \
     tools/kernel_flash/flash_l4t_t234_nvme_kairos.xml
 ```
 :::

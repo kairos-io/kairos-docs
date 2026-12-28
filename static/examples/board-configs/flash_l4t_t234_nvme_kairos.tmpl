@@ -73,22 +73,6 @@
       <filename> oem.img </filename>
       <description>  </description>
     </partition>
-    <partition name="COS_STATE" type="data">
-      <allocation_policy> sequential </allocation_policy>
-      <filesystem_type> basic </filesystem_type>
-      <size> @STATE_SIZE@ </size>
-      <allocation_attribute>  0x8 </allocation_attribute>
-      <filename> state_partition.img </filename>
-      <description>  </description>
-    </partition>
-    <partition name="COS_PERSISTENT" type="data">
-      <allocation_policy> sequential </allocation_policy>
-      <filesystem_type> basic </filesystem_type>
-      <size> @PERSISTENT_SIZE@ </size>
-      <allocation_attribute>  0x8 </allocation_attribute>
-      <filename> persistent.img </filename>
-      <description>  </description>
-    </partition>
     <partition name="secondary_gpt" type="secondary_gpt">
       <allocation_policy> sequential </allocation_policy>
       <filesystem_type> basic </filesystem_type>
