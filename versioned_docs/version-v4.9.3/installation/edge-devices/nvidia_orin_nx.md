@@ -81,48 +81,49 @@ You can find Kairos core ubuntu images based on Ubuntu `22.04` [here](https://qu
 <Tabs>
 <TabItem value="build-partition-images-from-a-container-image" label="Build partition images from a container image">
 
-If you are customizing the image, or either modifying the default partition sizes you can build the images by running:
+AuroraBoot emits the partition images with `disk.partitions=true`, see the [AuroraBoot reference](/docs/reference/auroraboot/). Build them from a container image with:
 ```bash
 IMAGE=quay.io/kairos/ubuntu:22.04-core-arm64-nvidia-jetson-orin-nx-{{< KairosVersion  >}}
-docker run --privileged --platform=linux/arm64 \
-        -e container_image=$IMAGE \
-        -e STATE_SIZE="25500" \
-        -e RECOVERY_SIZE="21000" \
-        -e DEFAULT_ACTIVE_SIZE="7000" \
-        -v $PWD/bootloader:/bootloader --entrypoint /prepare_nvidia_orin_images.sh -ti --rm quay.io/kairos/auroraboot:{{< AuroraBootVersion  >}}
+docker run --rm --privileged --platform=linux/arm64 \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$PWD/bootloader:/output" \
+  quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
+  --set "arch=arm64" \
+  --set "container_image=$IMAGE" \
+  --set "state_dir=/output" \
+  --set "disable_http_server=true" \
+  --set "disable_netboot=true" \
+  --set "disk.partitions=true" \
+  --set "disk.recovery_image_size=7000" \
+  --set "disk.state_size=25500"
 ```
+
+`disk.recovery_image_size` sets the size in MB of the recovery and active system images, and `disk.state_size` the size in MB of `COS_STATE`. Leave them out to size both automatically.
 
 </TabItem>
 <TabItem value="build-partition-images-from-a-directory" label="Build partition images from a directory">
 
-If you have instead the rootfs as a directory, you can create the required partitions with:
+If you have instead the rootfs as a directory, use the `dir:` source:
 ```bash
 ROOTFS=/rootfs/path
-docker run --privileged --platform=linux/arm64 \
-        -e directory=/rootfs \
-        -e STATE_SIZE="25500" \
-        -e RECOVERY_SIZE="21000" \
-        -e DEFAULT_ACTIVE_SIZE="7000" \
-	-v $ROOTFS:/rootfs \
-        -v $PWD/bootloader:/bootloader --entrypoint /prepare_nvidia_orin_images.sh -ti --rm quay.io/kairos/auroraboot:{{< AuroraBootVersion  >}}
+docker run --rm --privileged --platform=linux/arm64 \
+  -v "$ROOTFS:/rootfs" \
+  -v "$PWD/bootloader:/output" \
+  quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
+  --set "arch=arm64" \
+  --set "container_image=dir:/rootfs" \
+  --set "state_dir=/output" \
+  --set "disable_http_server=true" \
+  --set "disable_netboot=true" \
+  --set "disk.partitions=true" \
+  --set "disk.recovery_image_size=7000" \
+  --set "disk.state_size=25500"
 ```
 
 </TabItem>
 </Tabs>
 
-After running any of the commands above, the generated images files required for flashing will be inside the `bootloader` directory (`bootloader/efi.img`, `bootloader/recovery_partition.img`, `bootloader/state_partition.img`, `bootloader/oem.img`, `bootloader/persistent.img` ).
-
-:::tip Note
-The persistent image is optional, as you can store the system persistent data rather in an SD card or an NVME disk. The default `persistent.img` is of 2GB size. To create a persistent image manually of the size you prefer instead you can run:
-
-```
-# Create a 2GB filesystem for COS_PERSISTENT volume
-truncate -s $((2048*1024*1024)) bootloader/persistent.img
-mkfs.ext2 -L "COS_PERSISTENT" bootloader/persistent.img
-```
-
-Note that the size of the partitions you modify should be duly reported in the partition layout (see below).
-:::
+After running any of the commands above, the generated images files required for flashing will be inside the `bootloader` directory (`bootloader/efi.img`, `bootloader/oem.img`, `bootloader/recovery_partition.img`). On the first boot, Kairos creates `COS_STATE` and `COS_PERSISTENT` from the remaining disk space through the standard reset flow.
 ### Edit the parition layout
 
 We are going now to modify the partition layout in `bootloader/generic/cfg/flash_t234_qspi_nvme.xml` which corresponds to the partitioning of the Orin NX board. An example config file can be found in [here](https://kairos.io/examples/board-configs/flash_t234_qspi_nvme.xml). Note that the file might change across Nvidia jetson releases, so if flashing fails, use this file as baseline.
@@ -145,28 +146,12 @@ If you want to use the original file, identify the `nvme` section ( e.g. `<devic
             <filename> recovery_partition.img </filename>
             <description>  </description>
         </partition>
-        <partition name="COS_STATE" type="data">
-            <allocation_policy> sequential </allocation_policy>
-            <filesystem_type> basic </filesystem_type>
-            <size> @STATE_SIZE@ </size>
-            <allocation_attribute>  0x8 </allocation_attribute>
-            <filename> state_partition.img </filename>
-            <description>  </description>
-        </partition>
         <partition name="COS_OEM" type="data">
             <allocation_policy> sequential </allocation_policy>
             <filesystem_type> basic </filesystem_type>
             <size> @OEM_SIZE@ </size>
             <allocation_attribute>  0x8 </allocation_attribute>
             <filename> oem.img </filename>
-            <description>  </description>
-        </partition>
-        <partition name="COS_PERSISTENT" type="data">
-            <allocation_policy> sequential </allocation_policy>
-            <filesystem_type> basic </filesystem_type>
-            <size> @PERSISTENT_SIZE@ </size>
-            <allocation_attribute>  0x8 </allocation_attribute>
-            <filename> persistent.img </filename>
             <description>  </description>
         </partition>
 ```
@@ -193,9 +178,7 @@ If modifying the partition sizes, you need to replace the size inside the `<size
 ```
 stat -c %s bootloader/efi.img
 stat -c %s bootloader/recovery_partition.img
-stat -c %s bootloader/state_partition.img
 stat -c %s bootloader/oem.img
-stat -c %s bootloader/persistent.img
 ```
 
 If you want to further automate this you can do from the Linux_for_Tegra directory:
@@ -206,15 +189,11 @@ cp flash_l4t_t234_nvme_kairos.tmpl tools/kernel_flash/flash_l4t_t234_nvme_kairos
 
 EFI_IMG_SIZE=`stat -c %s bootloader/efi.img`
 RECOVERY_IMG_SIZE=`stat -c %s bootloader/recovery_partition.img`
-STATE_IMG_SIZE=`stat -c %s bootloader/state_partition.img`
 OEM_IMG_SIZE=`stat -c %s bootloader/oem.img`
-PERSISTENT_IMG_SIZE=`stat -c %s bootloader/persistent.img`
 
-sed -e "s/@ESP_SIZE@/${EFI_IMG_SIZE}/" \
+sed -i -e "s/@ESP_SIZE@/${EFI_IMG_SIZE}/" \
     -e "s/@RECOVERY_SIZE@/${RECOVERY_IMG_SIZE}/" \
-    -e "s/@STATE_SIZE@/${STATE_IMG_SIZE}/" \
     -e "s/@OEM_SIZE@/${OEM_IMG_SIZE}/" \
-    -e "s/@PERSISTENT_SIZE@/${PERSISTENT_IMG_SIZE}/" \
     tools/kernel_flash/flash_l4t_t234_nvme_kairos.xml
 ```
 :::
@@ -267,17 +246,25 @@ The solution here is trying with a different kernel version, as suggested in the
 
 ### Default configuration
 
-To customize the default cloud config of the board, generate the images mounting the cloud config you want in the images in `/defaults.yaml`:
+To customize the default cloud config of the board, pass it to AuroraBoot with `--cloud-config` when generating the images:
 
 ```bash
 IMAGE=quay.io/kairos/ubuntu:22.04-core-arm64-nvidia-jetson-orin-nx-{{< KairosVersion  >}}
 CLOUD_CONFIG=/cloud/cloud-config.yaml
-docker run -v $CLOUD_CONFIG:/defaults.yaml --privileged \
-        -e container_image=$IMAGE \
-        -e STATE_SIZE="25500" \
-        -e RECOVERY_SIZE="21000" \
-        -e DEFAULT_ACTIVE_SIZE="7000" \
-        -v $PWD/bootloader:/bootloader --entrypoint /prepare_nvidia_orin_images.sh -ti --rm quay.io/kairos/auroraboot:{{< AuroraBootVersion  >}}
+docker run --rm --privileged --platform=linux/arm64 \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$CLOUD_CONFIG:/cloud-config.yaml:ro" \
+  -v "$PWD/bootloader:/output" \
+  quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
+  --set "arch=arm64" \
+  --set "container_image=$IMAGE" \
+  --set "state_dir=/output" \
+  --set "disable_http_server=true" \
+  --set "disable_netboot=true" \
+  --set "disk.partitions=true" \
+  --set "disk.recovery_image_size=7000" \
+  --set "disk.state_size=25500" \
+  --cloud-config /cloud-config.yaml
 ```
 
 ### Debugging
