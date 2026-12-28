@@ -7,7 +7,7 @@ description: How AuroraBoot runs a command on many nodes in rolling batches.
 
 When you send a command from AuroraBoot to a group, to the nodes that match a label, or to several nodes picked on the Nodes page, AuroraBoot runs it as a batch. By default a batch sends the command to every online node at once, so stopping at the first failure can only cancel the nodes that have not received it yet. To roll a command out gradually, set the number of nodes at a time. AuroraBoot then starts that many nodes, starts the next one each time a node finishes, and by default starts no more after the first failure. With one node at a time, a bad artifact reaches only the first node it fails on. Each batch keeps a record of what happened on every node, so you can see later why it stopped.
 
-This page describes batches in AuroraBoot releases after v0.29.0. It assumes AuroraBoot is running as a server (`auroraboot web`, or the Docker Compose setup from the AuroraBoot repository) and that your nodes are registered with it.
+This page describes batches in AuroraBoot releases after v0.29.0. It assumes AuroraBoot is running as a server ([`auroraboot web`](/docs/reference/auroraboot-fleet-server/), or the Docker Compose setup from the AuroraBoot repository) and that your nodes are registered with it.
 
 ## Rollout settings
 
