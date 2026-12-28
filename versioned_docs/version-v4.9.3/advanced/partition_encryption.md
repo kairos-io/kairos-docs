@@ -12,6 +12,7 @@ Kairos supports the following encryption scenarios:
 1. **Offline mode** - Encryption key for partitions is stored on the machine inside the TPM chip.
 1. **Online mode (Automated)** - Keypair used to encrypt the partition passphrase is stored on the TPM chip, and an external server is used to store the encrypted passphrases.
 1. **Online mode (Manually configured)** - Plaintext passphrase is stored in the KMS server and returned to the node after TPM challenging.
+1. **Passphrase mode** - A passphrase you choose is typed on the console at every boot. No TPM or KMS is needed.
 
 ![encryption1_1674470732563_0](https://user-images.githubusercontent.com/2420543/214405291-97a30f2d-d70a-45ba-b842-5282c722c79e.png)
 
@@ -69,6 +70,10 @@ kcrypt:
 | `kcrypt.nv_index` | Custom Non-Volatile index to use to store encoded blobs |
 | `kcrypt.c_index` | Custom Index for the RSA Key pair |
 | `kcrypt.tpm_device` | Custom TPM device |
+| `kcrypt.method` | Set to `passphrase` to unlock with a passphrase typed at boot instead of the TPM or a KMS. See [Passphrase mode](#passphrase-mode) |
+| `kcrypt.passphrase_file` | File that holds the passphrase when `kcrypt.method` is `passphrase`. Read at install time only |
+| `kcrypt.passphrase_fallback` | Ask for a passphrase on the console when the TPM or the KMS cannot unlock a partition. Defaults to `false`. See [Passphrase fallback](#passphrase-fallback) |
+| `kcrypt.passphrase_timeout` | Seconds the fallback prompt waits before the boot fails. Defaults to `300` |
 
 ## What is not encrypted
 
@@ -151,6 +156,46 @@ users:
 ```
 
 Note, we define a list of partition labels that we want to encrypt. In the example above we set `COS_PERSISTENT` to be encrypted, which in turns will encrypt all the user-data of the machine (this includes, for instance, Kubernetes pulled images, or any runtime persisting data on the machine).
+
+## Passphrase mode
+
+A machine without a TPM can still encrypt its partitions with a passphrase you choose. Nothing stores the passphrase: you type it on the console at every boot.
+
+Put the passphrase in a file on the machine that runs the installer, and point `kcrypt.passphrase_file` at it. Do not put the passphrase in the configuration itself, because the install configuration is saved to the unencrypted OEM partition (see [What is not encrypted](#what-is-not-encrypted)).
+
+```yaml
+#cloud-config
+
+install:
+  encrypted_partitions:
+  - COS_PERSISTENT
+
+kcrypt:
+  method: passphrase
+  passphrase_file: /tmp/disk-passphrase
+```
+
+Things to know:
+
+- The file is read once, when the partitions are encrypted. Delete it after the install.
+- The passphrase must be at least 8 characters long. A trailing newline in the file is ignored.
+- At boot the prompt waits until the right passphrase is typed. A wrong one asks again. If several partitions share the passphrase, it is asked for once.
+- A [reset](/docs/reference/reset) that has to encrypt a partition again needs `kcrypt.passphrase_file` too. Without a readable file the reset stops before it formats anything.
+
+## Passphrase fallback
+
+With the TPM or a KMS, a node that cannot get its key does not boot: for example after the TPM was cleared, or while the KMS is unreachable. `kcrypt.passphrase_fallback` adds a last chance. When the automatic unlock fails, Kairos asks on the console for a passphrase for each partition that is still locked, then fails the boot as before if nobody answers.
+
+```yaml
+#cloud-config
+
+kcrypt:
+  passphrase_fallback: true
+  # Seconds to wait for the passphrase before the boot fails. Defaults to 300.
+  passphrase_timeout: 300
+```
+
+The fallback only helps if the partition has a passphrase in one of its LUKS keyslots, next to the key Kairos manages. Kairos does not add one for you. A recovery key added with `systemd-cryptenroll --recovery-key` works too, and turns the prompt on by itself, with the default timeout, even when `passphrase_fallback` is not set. That matters on Trusted Boot, where the configuration lives on the encrypted OEM partition and cannot be read before the unlock.
 
 ## Online mode
 
