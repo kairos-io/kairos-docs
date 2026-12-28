@@ -106,25 +106,23 @@ Since v4.3 every device-runtime component ships from the Kairos monorepo, so the
 |-------------------------------------------------------------------------------|----------------------------------------------------------|
 | **Kairos core and standard (k3s and k0s support)**                          	 | https://github.com/kairos-io/kairos/releases      	      |
 
-## Service Billing Of Materials (SBOM)
+## Software Bill of Materials (SBOM)
 
-  SBOM lists are regularly pushed via the CI as part of the Github releases assets. For instance, 
+Release images carry their SBOM inside the image, as an SPDX attestation added when the image is built. The NVIDIA Jetson images are the exception: they ship without one. Read it with Docker:
 
-  ```bash
-  https://github.com/kairos-io/kairos/releases/download/{{< KairosVersion  >}}/{{< Image variant="core" suffix="-sbom.spdx.json"  >}}
-  ```
-
- is the SBOM for a core Kairos image release artifact.
+```bash
+docker buildx imagetools inspect <your-image-reference> --format '{{ json .SBOM }}'
+```
 
 ## Image verification
 
-Images signatures are pushed regularly for tagged releases. To verify images with `cosign` ([install guide](https://docs.sigstore.dev/cosign/installation/)) for example, you can use the following command:
+The `reusable-factory.yaml` workflow of the Kairos repository attaches a build provenance attestation to every release image, using GitHub's keyless signing. To check that an image was built by the Kairos release workflow for a given tag, use the [GitHub CLI](https://cli.github.com/):
 
 ```bash
-cosign verify-attestation \
-        --type spdx <your-image-reference> \
-        --certificate-identity "https://github.com/kairos-io/kairos/.github/workflows/release.yaml@refs/tags/{{< KairosVersion  >}}" \
-        --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+gh attestation verify oci://<your-image-reference> \
+        --owner kairos-io \
+        --signer-workflow kairos-io/kairos/.github/workflows/reusable-factory.yaml \
+        --source-ref refs/tags/{{< KairosVersion  >}}
 ```
 
 To see how to verify image attestation during upgrades with `kyverno`, see the [documentation page](https://kairos.io/docs/integrations/kyverno/).
