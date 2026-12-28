@@ -39,8 +39,8 @@ you want to act on them later.
 ## Getting started
 
 ```bash
-git clone https://github.com/kairos-io/AuroraBoot
-cd AuroraBoot
+git clone https://github.com/kairos-io/kairos
+cd kairos/auroraboot
 docker compose up --build -d
 ```
 
@@ -72,8 +72,19 @@ address that the Deploy dialog reports.
 | `--data-dir` | | `./data` | Where the database, artifacts, keys and secrets live |
 | `--db` | | SQLite under `--data-dir` | Database DSN. PostgreSQL is supported |
 | `--url` | `AURORABOOT_URL` | | External URL of this instance, written into the cloud-config of every artifact it builds |
-| | `AURORABOOT_ADMIN_PASSWORD` | generated | Overrides the admin password |
-| | `AURORABOOT_REG_TOKEN` | generated | Overrides the registration token |
+| `--admin-password` | `AURORABOOT_ADMIN_PASSWORD` | generated | Sets the admin password |
+| `--registration-token` | `AURORABOOT_REG_TOKEN` | generated | Sets the registration token. A token you rotate in the UI survives restarts until you change this value |
+
+The variables in the table apply when you run `auroraboot web` directly. With
+Docker Compose, set these on the host instead, and the compose file passes them
+on:
+
+| Host variable | What it sets |
+|---|---|
+| `AURORABOOT_URL` | `AURORABOOT_URL` in the container |
+| `ADMIN_PASSWORD` | `AURORABOOT_ADMIN_PASSWORD` in the container |
+| `REGISTRATION_TOKEN` | `AURORABOOT_REG_TOKEN` in the container |
+| `PORT` | The published port, `9099` by default |
 
 ## Node registration
 
@@ -124,6 +135,8 @@ phonehome:
 
 ### Rate limits
 
+Rate limits need AuroraBoot v0.28.0 or later.
+
 The endpoints a node drives, which are registration, heartbeat and command
 polling, are rate limited **by default**, so one misbehaving node or one leaked
 registration token cannot flood the server. Registration is limited per client
@@ -142,17 +155,20 @@ The rate is the sustained refill. The burst is how many requests one identity
 may make in the same instant. Left unset, the burst is the larger of 20 and one
 second of the configured rate, so a higher rate also raises the peak.
 
-Two cases need attention:
+Three cases need attention:
 
 - **A rack behind one NAT address.** All of those nodes share a single per-IP
   registration bucket. Raise `--register-rate-limit`, or turn rate limiting off
   for that deployment.
+- **A reverse proxy in front of the server.** The server ignores
+  `X-Forwarded-For` unless you name the proxy with `--trusted-proxy <ip|cidr>`
+  (`AURORABOOT_TRUSTED_PROXY`, repeatable, v0.31.0 or later). Without it, every node behind the
+  proxy shares one registration bucket.
 - **Token brute force.** The per-IP limiter runs before the token check, so it
   also throttles invalid tokens. Pair a low `--register-rate-limit` with a low
   `--register-rate-limit-burst` to leave no free instant allowance. The per-IP
-  key is the address the server sees, honouring `X-Forwarded-For` behind a
-  trusted proxy, so treat it as a speed bump. The registration token is the
-  access control.
+  key is only a client address, so treat it as a speed bump. The registration
+  token is the access control.
 
 ## Groups and labels
 
@@ -202,7 +218,7 @@ curl -X POST https://auroraboot.example.com/api/v1/nodes/<nodeID>/commands \
 curl -X POST https://auroraboot.example.com/api/v1/groups/<groupID>/commands \
   -H "Authorization: Bearer $ADMIN_PASSWORD" \
   -H "Content-Type: application/json" \
-  -d '{"command":"upgrade-recovery"}'
+  -d '{"command":"upgrade-recovery","args":{"source":"oci:quay.io/kairos/<image>:<tag>"}}'
 
 # a selection by label
 curl -X POST https://auroraboot.example.com/api/v1/nodes/commands \
@@ -211,10 +227,12 @@ curl -X POST https://auroraboot.example.com/api/v1/nodes/commands \
   -d '{"selector":{"labels":{"role":"worker"}},"command":"reboot"}'
 ```
 
-`upgrade` requires a `source` argument. Use `oci:<image>:<tag>` for a container
-image, or `artifact:<artifactID>` for an artifact built by this server.
+`upgrade` and `upgrade-recovery` both require a `source` argument. Use
+`oci:<image>:<tag>` for a container image, or `artifact:<artifactID>` for an
+artifact built by this server.
 
-The group and selection endpoints start a **rolling batch** rather than sending
+The group and selection endpoints start a
+[rolling batch](/docs/reference/auroraboot-batches/) rather than sending
 the command to every node at once. They accept `concurrency`, `stopOnFailure`
 (on by default) and `rebootTimeoutSeconds` next to the command, return the batch
 record instead of a list of commands, and answer `409` when a selected node is
@@ -230,7 +248,7 @@ The API has three identities, and they do not overlap:
 |---|---|---|
 | Admin (the UI, the API, the Cluster API provider) | The admin password, as `Authorization: Bearer <password>` | Everything |
 | A registering node | The registration token | `POST /api/v1/nodes/register` only |
-| A registered node | Its own API key, issued at registration | Its own heartbeat, its own command queue, and the container image of an artifact it was told to install |
+| A registered node | Its own API key, issued at registration | Its own heartbeat, its own command queue, the container image of an artifact it was told to install, and any extension on the server through `GET /api/v1/extensions/:id/download/:filename`, not only the ones in its own commands |
 
 A node key is bound to the node that owns it: the server rejects a request
 whose path names a different node, so one registered node cannot act on
@@ -291,4 +309,4 @@ The REST API mirrors the UI one to one. A running instance serves:
 - The OpenAPI document at `/api/v1/openapi.json` and `/api/v1/openapi.yaml`
 
 There is also a Go client in
-[`pkg/client`](https://github.com/kairos-io/AuroraBoot/tree/main/pkg/client).
+[`pkg/client`](https://github.com/kairos-io/kairos/tree/master/auroraboot/pkg/client).
