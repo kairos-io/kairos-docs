@@ -20,7 +20,7 @@ FROM ubuntu:24.04
 ARG VERSION=v1.0.0
 
 RUN --mount=type=bind,from=quay.io/kairos/kairos-init:{{< KairosInitVersion >}},src=/kairos-init,dst=/kairos-init \
-  /kairos-init -l debug -s install --version "${VERSION}" --provider k3s --provider-k3s-version latest && \
+  /kairos-init -l debug -s install --version "${VERSION}" --provider k3s --provider-k3s-version {{< K3sVersion >}} && \
   /kairos-init -l debug -s init --version "${VERSION}"
 ```
 
@@ -34,9 +34,11 @@ FROM ubuntu:24.04
 ARG VERSION=v1.0.0
 
 RUN --mount=type=bind,from=quay.io/kairos/kairos-init:{{< KairosInitVersion >}},src=/kairos-init,dst=/kairos-init \
-  /kairos-init -l debug -s install --version "${VERSION}" --provider k0s --provider-k0s-version latest && \
+  /kairos-init -l debug -s install --version "${VERSION}" --provider k0s --provider-k0s-version v1.37.2+k0s.1 && \
   /kairos-init -l debug -s init --version "${VERSION}"
 ```
+
+The provider version must be a release tag from the [k3s releases](https://github.com/k3s-io/k3s/releases) or the [k0s releases](https://github.com/k0sproject/k0s/releases). `latest` is not a release tag and the build fails with it. Leave the version flag out to get the latest stable release.
 
 Build either version with:
 
