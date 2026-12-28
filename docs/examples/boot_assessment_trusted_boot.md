@@ -137,7 +137,7 @@ While the above configurations are independent, combining them can create a robu
 
 ## Using cloud configs to automate the process
 
-As usual you can use [cloud-init](/docs/architecture/cloud-init/) with the different [stage modules](/docs/reference/stage_modules/)) to automate this process. Here is an example of how to use cloud-init to enable boot assessment and configure services to participate in the boot assessment process:
+As usual you can use [cloud-init](/docs/architecture/cloud-init/) with the different [stage modules](/docs/reference/stage_modules/) to automate this process. Here is an example of how to use cloud-init to enable boot assessment and configure services to participate in the boot assessment process:
 
 ```yaml
 #cloud-config
@@ -173,9 +173,9 @@ stages:
  - We expect the number of checks for a system to be marked "good" to keep growing as we add more checks to the boot assessment process.
  - Services are started on both passive and active boot entries. So if a service is failing on active, and the failure is not due to the OS, it will also fail on passive. This can lead to the system rebooting on passive boot entries as well as active and end in the system booting to recovery.
  - We recommend using this feature with caution, as it can lead to a boot loop if not configured correctly.
- - Ideally, as the upgrade is done against the active images, we would recommend having 2 service overrides, one for the active and one for the passive, to avoid the system rebooting on passive boot entries and having a safe fallback to the active boot entry. This can be achieved by using and IF stanza when using cloud-init to check for the system state (marked by the files `/run/cos/active_mode` and `/run/cos/passive_mode`) so the service that auto reboots can be started only on the active boot entry.
+ - Ideally, as the upgrade is done against the active images, we would recommend having 2 service overrides, one for the active and one for the passive, to avoid the system rebooting on passive boot entries and having a safe fallback to the active boot entry. This can be achieved with an `if` stanza in the cloud config to check for the system state (marked by the files `/run/cos/active_mode` and `/run/cos/passive_mode`) so the service that auto reboots can be started only on the active boot entry.
 
-The follow up example uses [cloud-init](/docs/architecture/cloud-init/) to generate 2 different service overrides during initramfs, one for the active and one for the passive boot entry. Only when selecting the active entry will the service auto restart:
+The follow up example uses [cloud-init](/docs/architecture/cloud-init/) to generate 2 different service overrides during initramfs, one for the active and one for the passive boot entry. Only on the active entry does a failure of the service reboot the system:
 
 ```yaml
 #cloud-config
@@ -183,7 +183,7 @@ name: Enable Boot assessment for <service-name>
 stages:
   initramfs:
     - name: Configure service to trigger boot-complete.target on active
-      if: '[ ! -f "/run/cos/active_mode" ]'
+      if: '[ -f "/run/cos/active_mode" ]'
       files:
         - path: /etc/systemd/system/<service-name>.service.d/override.conf
           permissions: 0644
@@ -201,7 +201,7 @@ stages:
             # Make this service a hard dependency of boot-complete.target
             RequiredBy=boot-complete.target
     - name: Configure service to trigger boot-complete.target on passive
-      if: '[ ! -f "/run/cos/passive_mode" ]'
+      if: '[ -f "/run/cos/passive_mode" ]'
       files:
         - path: /etc/systemd/system/<service-name>.service.d/override.conf
           permissions: 0644
