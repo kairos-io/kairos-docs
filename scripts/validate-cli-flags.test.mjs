@@ -23,6 +23,8 @@ const FIXTURE_SOURCE = `
 	cmd.Flags().StringVarP(&trusted, "trusted", "t", "false", "init the system for Trusted Boot")
 	checkCmd.Flags().BoolVar(&checkOpts.TrustedBoot, "trusted-boot", false, "check for a Trusted Boot (UKI) image")
 	if f := cmd.Flags().Lookup(flagName); f != nil {
+	if cmd.Flags().Changed("root") {
+	root, err := cmd.Flags().GetString("root")
 `;
 
 const COMMANDS = extractFlagNames(FIXTURE_SOURCE);
@@ -49,6 +51,11 @@ test('reads a flag name out of every registration form', () => {
 
 test('does not mistake a usage string for a flag name', () => {
   assert.equal(KNOWN.has('Version for provider %s'), false);
+});
+
+test('does not mistake a lookup for a registration', () => {
+  assert.equal(KNOWN.has('root'), false);
+  assert.deepEqual(unknown('kairos-init --root /x'), ['root']);
 });
 
 test('a $NAME registration stands for the whole family', () => {

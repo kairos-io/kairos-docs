@@ -53,12 +53,16 @@ const FLAG_NAME = /^[a-z][a-z0-9-]*(?:\$[A-Z]+[a-z0-9-]*)*$/;
 // per provider flags, which the "provider-$NAME-..." registrations below them
 // already describe.
 //
+// Calls that read or modify a flag somebody else registered, such as
+// Changed("root") or GetString("root"), are not registrations and are skipped.
+//
 // Returns one set per command, because a subcommand has flags of its own:
 // "check" takes --trusted-boot, which every other command rejects. The key is
 // the subcommand name, and '' is kairos-init itself.
 export function extractFlagNames(source) {
   const commands = new Map([['', new Set(BUILT_IN_FLAGS)]]);
-  const callRegex = /(\w+)\.(?:Persistent)?Flags\(\)\.\w+\(([^\n]*)/g;
+  const callRegex =
+    /(\w+)\.(?:Persistent)?Flags\(\)\.(?!(?:Changed|Lookup|Get|Set|Mark))\w+\(([^\n]*)/g;
 
   for (const [, receiver, args] of source.matchAll(callRegex)) {
     const name = [...args.matchAll(/"([^"]*)"/g)]
