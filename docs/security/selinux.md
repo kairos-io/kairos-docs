@@ -11,7 +11,7 @@ description: How SELinux works on Kairos, which bases support it, how to turn it
 Kairos can boot RHEL and SUSE family images with SELinux on, in permissive or enforcing mode, using the distribution's own `targeted` policy. SELinux is off unless you turn it on at install time.
 
 :::note Release status
-SELinux support is on kairos master and ships with the next kairos release after v4.3.0. Images built with v4.3.0 or older always boot with `selinux=0`. SELinux on Trusted Boot (UKI) images also needs an AuroraBoot release newer than v0.27.1.
+SELinux support ships with kairos v4.4.0 and newer. Images built with v4.3.0 or older always boot with `selinux=0`.
 :::
 
 ## Supported bases
@@ -92,11 +92,11 @@ In every other case it adds `selinux=0`. The recovery entry always gets `selinux
 
 ### At boot
 
-When `selinux=1` is on the cmdline, the `initramfs` stage of the bundled SELinux cloud-config does three things:
+When `selinux=1` is on the cmdline and the system is not booting into recovery or an automatic reset, the `initramfs` stage of the bundled SELinux cloud-config does three things:
 
 1. Writes `file_contexts.subs` under `/etc/selinux/targeted/contexts/files/` from the bind mounts in `/etc/fstab`. Persistent paths are stored under `/usr/local/.state/<name>.bind` and bind-mounted to their real path, for example `/usr/local/.state/var-lib-rancher.bind` to `/var/lib/rancher`. The substitutions make `restorecon` label those directories with the policy rules for their real path.
 2. Creates and enables `kairos-selinux-relabel.service`.
-3. Sets `SELINUX=` in `/etc/selinux/config` to `enforcing`, `permissive` or `disabled`, to match the cmdline. This step also runs with SELinux off.
+3. Sets `SELINUX=` in `/etc/selinux/config` to `enforcing`, `permissive` or `disabled`, to match the cmdline. In recovery and automatic reset it always sets `disabled`. This step also runs with SELinux off.
 
 `kairos-selinux-relabel.service` is a oneshot unit that runs after `cos-setup-fs.service` and `kairos-agent.service`, and before `multi-user.target`. It runs, in order:
 
@@ -125,10 +125,9 @@ docker run -ti --rm -v $PWD/build:/result -v $PWD/keys/:/keys -v $PWD/config.yam
 
 `install.selinux` in the install-time cloud-config has no effect on a UKI system, which is why the [configuration reference](../reference/configuration.md) lists it as GRUB-only. Under UKI the same block is read only by `build-uki`, and the mode is baked into the signed cmdline. To change the mode, build a new signed UKI and upgrade to it.
 
-Known gaps with UKI, both still open:
+`build-uki` only adds the fragment for RHEL and SUSE family images. For any other family it keeps `selinux=0` and logs a warning.
 
-- AuroraBoot adds the SELinux fragment even when the image family has no SELinux policy, and only logs a warning ([kairos-io/AuroraBoot#893](https://github.com/kairos-io/AuroraBoot/pull/893)). Only set `install.selinux` when building UKIs from RHEL or SUSE family images.
-- UKI recovery does not force SELinux off like GRUB recovery does ([kairos-io/kairos#5120](https://github.com/kairos-io/kairos/pull/5120)).
+In recovery and automatic reset, Kairos skips the relabel unit and sets `SELINUX=disabled`, whatever the cmdline says. On a UKI system too, recovery is a way back into a system with a broken policy or bad labels.
 
 SELinux on UKI is not tested in CI yet.
 
