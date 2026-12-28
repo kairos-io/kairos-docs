@@ -49,10 +49,10 @@ Error: verifying blob [{{< Image variant="core" suffix=".iso.sha256.modified" >}
 main.go:62: error during command execution: verifying blob [{{< Image variant="core" suffix=".iso.sha256.modified" >}}]: invalid signature when validating ASN.1 encoded signature
 ```
 
-Now we can verify that the integrity of the ISO hasnt been compromise:
+Now we can verify that the integrity of the ISO hasn't been compromised. The checksum file names the ISO as `artifacts/<name>.iso`, the directory the release job built it in, so drop that prefix before checking:
 
 ```bash
-$ sha256sum -c {{< Image variant="core" suffix=".iso.sha256" >}}
+$ sed 's|artifacts/||' {{< Image variant="core" suffix=".iso.sha256" >}} | sha256sum -c
 {{< Image variant="core" suffix=".iso" >}}: OK
 ```
 
