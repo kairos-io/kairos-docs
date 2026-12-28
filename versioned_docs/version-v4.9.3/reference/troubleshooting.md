@@ -257,7 +257,7 @@ If you are reporting a bug, please open an issue on the [Kairos GitHub repositor
 
 When reporting issues, please provide as much information as possible. This includes:
 
-- The version of Kairos you are using (Attach the full `/etc/os-release` file)
+- The version of Kairos you are using (Attach the full `/etc/kairos-release` and `/etc/os-release` files)
 - The hardware you are running Kairos on (In case of suspecting hardware compatibility issues)
 - The steps to reproduce the issue
 - Any logs or screenshots you have
@@ -275,7 +275,8 @@ Some small things you can do to provide us with the best information possible:
   - cos-setup-network
   - cos-setup-fs
   - cos-setup-boot
-  - kairos
+  - kairos-agent
+  - kairos-installer (when the installation fails)
 
 ## Trusted boot
 
@@ -316,15 +317,15 @@ For further details and usage, refer to the `sbctl` tool's GitHub repository:
 
 ##### Verifying EFI Signature
 
-To verify if the EFI executables are signed with the correct keys, you can use tools like `goverify`:
+To verify that an EFI executable is signed with the correct key, you can use tools like `goverify`. Pass it the db certificate the file was signed with (`db.pem`) and the file. It prints `Valid signature` when the file was signed with that certificate, and exits with an error otherwise:
 
 ```bash
-go get -u github.com/Foxboron/go-uefi/cmd/goverify
-goverify
+go install github.com/foxboron/go-uefi/cmd/goverify@latest
+goverify -cert db.pem /efi/EFI/kairos/active.efi
 ```
 
 This step ensures that any upgrades or installations are performed using authorized and validated keys, thereby preserving the security of the system. More information and source code can be found on GitHub:
-[https://github.com/Foxboron/go-uefi/blob/master/cmd/goverify/main.go](https://github.com/Foxboron/go-uefi/blob/master/cmd/goverify/main.go)
+[https://github.com/foxboron/go-uefi/blob/master/cmd/goverify/main.go](https://github.com/foxboron/go-uefi/blob/master/cmd/goverify/main.go)
 
 ##### Checking if Secure Boot is Enabled
 
