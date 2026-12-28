@@ -163,14 +163,17 @@ Kairos tackles the issue from different angle, as can turn _any_ distribution to
 
 Kairos after installation will create the following partitions:
 
-- A state partition that stores the container images, which are going to be booted (active and passive, stored in `.img` format which are loopback mounted)
-- A recovery partition that stores the container images, used for recovery (in `.squashfs` format)
-- An OEM partition (optional) that stores user configuration and cloud-config files
-- A persistent partition to keep the data across reboots
+- A boot partition: an EFI system partition (label `COS_GRUB`, 64 MiB by default) on UEFI machines, or a 1 MiB BIOS boot partition for GRUB on legacy BIOS machines
+- An OEM partition (label `COS_OEM`) that stores user configuration and cloud-config files
+- A recovery partition (label `COS_RECOVERY`) that stores the container images, used for recovery (in `.squashfs` format)
+- A state partition (label `COS_STATE`) that stores the container images, which are going to be booted (active and passive, stored in `.img` format which are loopback mounted)
+- A persistent partition (label `COS_PERSISTENT`) to keep the data across reboots
+
+The OEM partition is always created. To change the partition sizes, see [Configuring partitions](/docs/advanced/configuring_partitions).
 
 ![Kairos-installation-partitioning](https://user-images.githubusercontent.com/2420543/195111190-3bdfb917-312a-40f4-b0bc-4a65a701c06b.png)
 
-The persistent partition is mounted during boot on `/usr/local`, and additional paths are mount-bind to it. Those configuration aspects are defined in a [cloud-config](https://github.com/kairos-io/packages/blob/9b49d6aacd554cd990c87b63de1221328bbcdb81/packages/static/kairos-overlay-files/files/system/oem/00_rootfs.yaml#L18) file. It is possible to override such configuration, via a custom cloud-config, during installation.
+The persistent partition is mounted during boot on `/usr/local`, and additional paths are mount-bind to it. Those configuration aspects are defined in a [cloud-config](https://github.com/kairos-io/kairos/blob/master/kairos-init/pkg/bundled/cloudconfigs/00_rootfs.yaml) file. It is possible to override such configuration, via a custom cloud-config, during installation.
 
 The Recovery system allows to perform emergency tasks, in case of failure from the active and passive images. Furthermore a fallback mechanism will take place, so that in case of failures the booting sequence will be as follows: "A -> B -> Recovery".
 
