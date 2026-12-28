@@ -169,9 +169,10 @@ k0s-worker:
 
 write_files:
   - path: /etc/k0s/token
-    permissions: 0644
+    permissions: 0600
+    # Generate the token on your master node with `k0s token create --role=worker`
     content: |
-      <TOKEN> # generate it on your master node by running `k0s token create --role=worker`
+      <TOKEN>
 ```
 </TabItem>
 </Tabs>

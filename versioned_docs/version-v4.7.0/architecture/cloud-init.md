@@ -24,9 +24,8 @@ When an action is done (install, upgrade, reset) several default directories in 
 The directories and the order in which they are read and merged, is as shown below, from first to last. Notice that any values found in different directories will override existing ones in previous directories.
 
  - /run/initramfs/live (Only available on LiveCD/Netboot)
- - /usr/local/cloud-config
  - /etc/kairos
- - /etc/elemental (deprecated)
+ - /usr/local/cloud-config
  - /oem
 
 This means that you could ship an ISO with a bundled config (see [Automated install](/docs/installation/automated) or [Auroraboot](/docs/reference/auroraboot) to see how) that adds a generic configuration that you want everywhere, and using userdata you can then overwrite the default config if needed per node/datacenter/deployment, as the useradata is read and stored into `/oem` it will be read later in the process and overwrite whatever you shipped on the defaults bundled with the ISO.
@@ -107,11 +106,11 @@ This applies to `rootfs`, `initramfs`, `mount-failure`, `boot`, `fs`, `reconcile
 
 As those stages are run as part of the system os during different phases and some default configs are shipped with a Kairos system, we add those stages on the fly so they are easily overridable or reverted if one would not want something that ships with KAiros.
 
-For example if we detect that we are running on a VM, [we try to enable the helper services that VM vendors provide](https://github.com/kairos-io/packages/blob/main/packages/static/kairos-overlay-files/files/system/oem/26_vm.yaml) but that may conflict with a user approach of having no superfluous services running. As that config is shipped as part of the base image, its not easy to remove it unless you build a new artifact.
+For example if we detect that we are running on a VM, [we try to enable the helper services that VM vendors provide](https://github.com/kairos-io/kairos/blob/master/kairos-init/pkg/bundled/cloudconfigs/26_vm.yaml) but that may conflict with a user approach of having no superfluous services running. As that config is shipped as part of the base image, its not easy to remove it unless you build a new artifact.
 
 Instead we can revert that by having a config that disables it as soon as possible.
 
-We know that the stage is run during `boot` stage as shown in the [config file](https://github.com/kairos-io/packages/blob/main/packages/static/kairos-overlay-files/files/system/oem/26_vm.yaml) so we could write the following config:
+We know that the stage is run during `boot` stage as shown in the [config file](https://github.com/kairos-io/kairos/blob/master/kairos-init/pkg/bundled/cloudconfigs/26_vm.yaml) so we could write the following config:
 
 ```yaml
 name: "Disable QEMU tools"

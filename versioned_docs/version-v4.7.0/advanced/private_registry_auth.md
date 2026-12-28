@@ -8,11 +8,12 @@ date: 2023-08-08
 As the source for install or upgrade can be an OCI image and sometimes those are behind a private container registry, Kairos
 implements the default basic authentication used by docker for private registries.
 
-To install/upgrade with a container image behind a registry with authentication, Kairos reads the following files in order to find about registry auth. You can also pass credentials for a single install or upgrade in cloud-config with the `registry-auth` option, described [below](#explicit-credentials-in-cloud-config):
+To install/upgrade with a container image behind a registry with authentication, Kairos looks for registry auth in the following files, in this order, and uses the first one it finds. You can also pass credentials for a single install or upgrade in cloud-config with the `registry-auth` option, described [below](#explicit-credentials-in-cloud-config):
 
-- ${XDG_CONFIG_HOME}/.docker/config.json
-- If set, DOCKER_CONFIG environment variable which points to a directory [as per the docs](https://docs.docker.com/reference/cli/docker/#environment-variables).
-- ${XDG_RUNTIME_DIR}/containers/auth.json for podman
+- `config.json` in the directory the `DOCKER_CONFIG` environment variable points to, [as per the docs](https://docs.docker.com/reference/cli/docker/#environment-variables), or `${HOME}/.docker/config.json` when `DOCKER_CONFIG` is not set. When `DOCKER_CONFIG` is set, `${HOME}/.docker/config.json` is not read. If `${HOME}/.docker/config.json` exists and the `DOCKER_CONFIG` directory has no `config.json`, Kairos uses no credentials at all: it skips the files below and pulls anonymously.
+- If set, the file the `REGISTRY_AUTH_FILE` environment variable points to.
+- `${XDG_RUNTIME_DIR}/containers/auth.json` for podman
+- `${XDG_CONFIG_HOME}/containers/auth.json` for podman, or `~/.config/containers/auth.json` when `XDG_CONFIG_HOME` is not set
 
 :::info Note
 If you are using `sudo` to perform the upgrade, you have a couple of options:

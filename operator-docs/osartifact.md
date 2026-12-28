@@ -482,7 +482,7 @@ By default, all artifacts use the OSArtifact resource's `metadata.name` as the b
 | `spec.nameOverride.azureImage` | string | Override the Azure VHD filename (without `.vhd` extension). |
 | `spec.nameOverride.gceImage` | string | Override the GCE archive filename (without `.gce.tar.gz` extension). |
 | `spec.nameOverride.netboot` | string | Override the netboot artifact filename. |
-| `spec.nameOverride.uki` | string | Override the UKI signed artifact base filename. The actual output appends a `-uki` suffix (e.g. `<nameOverride.uki>-uki.iso`). |
+| `spec.nameOverride.uki` | string | Override the UKI signed artifact base filename. The name is used as given: the `-uki` suffix is added only when this field is not set. |
 
 Each name must be 1–253 characters long and can contain only lowercase letters, numbers, and hyphens `-`. It must start and end with a letter or number. If a specific name is not set, the artifact uses the resource's `metadata.name`.
 
@@ -616,7 +616,7 @@ spec:
       keysVolume: uki-keys
 ```
 
-UKI outputs use distinct names (e.g. `<artifact-name>-uki.iso`) so they do not collide with unsigned artifacts.
+By default, UKI outputs get a `-uki` suffix (e.g. `<artifact-name>-uki.iso`) so they do not collide with the unsigned artifacts. Setting `spec.nameOverride.uki` replaces the whole basename and drops that suffix, so give it a name no other enabled artifact uses. The operator rejects only the collision it can be sure of: `nameOverride.uki` equal to `nameOverride.iso` while `uki.iso` and `iso` or `netboot` are all enabled.
 
 ---
 
@@ -818,8 +818,58 @@ spec:
 ```
 
 :::info Note
-The cloud image boots into recovery mode on first boot and partitions the disk. Your cloud-config can contain users and other config; see [configuration reference](/docs/reference/configuration/).
+By default the cloud image boots into recovery mode on first boot, partitions the disk and resets into active mode. Your cloud-config can contain users and other config; see [configuration reference](/docs/reference/configuration/).
 :::
+
+### Booting directly into active
+
+Set `artifacts.disk.bootActive: true` to build the `COS_STATE` partition at build time, so the image boots straight into active mode, with no recovery boot and no reset reboot. On first boot only `COS_PERSISTENT` is created, sized to the rest of the disk. This applies to `cloudImage`, `azureImage` and `gceImage`, and requires at least one of them.
+
+```yaml
+apiVersion: build.kairos.io/v1alpha2
+kind: OSArtifact
+metadata:
+  name: my-cloud-image
+spec:
+  image:
+    ref: quay.io/kairos/hadron:v0.0.3-core-amd64-generic-v4.0.0
+  artifacts:
+    cloudImage: true
+    disk:
+      bootActive: true
+```
+
+The `artifacts.disk` fields map to the AuroraBoot `disk.*` options, see [Boot straight into the active system](/docs/reference/auroraboot/#boot-straight-into-the-active-system) for how they work:
+
+| Field | Values | Description |
+|---|---|---|
+| `bootActive` | `true`, `false` | Build `COS_STATE` ahead of time so the image boots straight into active (`disk.boot_active`). |
+| `stateSlots` | `1`, `2`, `3` | Size `COS_STATE` for `1` (no upgrade in place), `2` (upgrade in place) or `3` (default: upgrade in place and a `passive.img` on the new disk) system images (`disk.state_slots`). See [State slots](/docs/reference/auroraboot/#state-slots). Requires `bootActive`. |
+| `noRecovery` | `true`, `false` | Skip the `COS_RECOVERY` partition (`disk.no_recovery`). The node cannot be reset or upgraded in place. Requires `bootActive` and `stateSlots: 1`, because one slot leaves no room for the transition image an upgrade needs. See [Single image nodes](/docs/reference/auroraboot/#single-image-nodes). |
+
+Invalid values and combinations are rejected by `kubectl apply`, because the rules are part of the OSArtifact CRD.
+
+:::info Requirements
+These fields need the AuroraBoot image from Kairos v4.7.0 or newer (`quay.io/kairos/auroraboot:v4.7.0`). Before the move into the Kairos repository the image used `v0.x` tags, and `v0.29.0` is the first of those with these fields. The reset, upgrade and boot menu behaviour of these disks comes from the OS image and needs Kairos v4.8.0 or newer, so a setup on Kairos v4.8.0 or newer meets both. The default `toolImage` should already meet this; check it if you [override `toolImage`](../installation/).
+:::
+
+For example, a single image disk for nodes that are replaced instead of upgraded, such as Cluster API machines:
+
+```yaml
+spec:
+  artifacts:
+    cloudImage: true
+    disk:
+      bootActive: true
+      stateSlots: 1
+      noRecovery: true
+```
+
+Trade-offs compared to the default:
+
+- The image is larger because it also carries the `COS_STATE` partition, by default sized for three system images plus filesystem overhead. Lower `stateSlots` to shrink it.
+- `before-reset` and `after-reset` cloud-config stages never run.
+- With `noRecovery`, the node differs from a standard install: no reset, no recovery boot entry and no upgrade in place.
 
 ### Using the raw image (QEMU, AWS, OpenStack)
 

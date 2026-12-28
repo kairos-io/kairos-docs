@@ -222,9 +222,10 @@ write_files:
   - path: /etc/k0s/containerd.d/spegel.toml
     permissions: 0644
     content: |
-      [plugins."io.containerd.grpc.v1.cri".registry]
+      version = 3
+      [plugins."io.containerd.cri.v1.images".registry]
         config_path = "/etc/containerd/certs.d"
-      [plugins."io.containerd.grpc.v1.cri".containerd]
+      [plugins."io.containerd.cri.v1.images"]
         discard_unpacked_layers = false
 ```
 
@@ -232,6 +233,17 @@ write_files:
 - Replace `<TOKEN>` with the actual token from your master node (generate it by running `k0s token create --role=worker`)
 - The containerd configuration file `/etc/k0s/containerd.d/spegel.toml` must be explicitly created to enable Spegel compatibility
 - This configuration follows the [official Spegel k0s documentation](https://spegel.dev/docs/getting-started/#k0s)
+- k0s 1.36 and later run containerd 2, so the drop-in uses the containerd v3 format shown above. k0s refuses to start when a drop-in sets `version = 2` or uses the old `io.containerd.grpc.v1.cri` plugin path. See the [k0s runtime documentation](https://docs.k0sproject.io/stable/runtime/) for details.
+
+On k0s 1.35 and earlier, which run containerd 1.7, write the same file in the containerd v2 format instead:
+
+```toml
+version = 2
+[plugins."io.containerd.grpc.v1.cri".registry]
+  config_path = "/etc/containerd/certs.d"
+[plugins."io.containerd.grpc.v1.cri".containerd]
+  discard_unpacked_layers = false
+```
 
 ### Installing Spegel
 
@@ -253,7 +265,7 @@ metadata:
   namespace: default
 spec:
   # The container image containing the new Kairos version
-  image: quay.io/kairos/opensuse:leap-15.6-standard-amd64-generic-v3.5.0-k0s-v1.33.3-k0s.0
+  image: quay.io/kairos/hadron:v0.6.3-standard-amd64-generic-v4.7.0-k0s-v1.36.6-k0s.0
 
   # NodeSelector to target specific nodes (optional)
   nodeSelector:
@@ -363,7 +375,7 @@ spec:
 3. **Subsequent Nodes**: Fetch the image from the local Spegel cache
 4. **Bandwidth Savings**: Only one download from remote, all others use local cache
 
-If you need to verify that spegel is working, you can also check the upstream Spegel documenteation here: https://spegel.dev/docs/faq/#how-do-i-know-that-spegel-is-working
+To check that Spegel is working, follow [Verify Deployment](https://spegel.dev/docs/getting-started/#verify-deployment) in the Spegel documentation.
 
 ### Important Considerations
 

@@ -138,11 +138,11 @@ Bundles can carry also binaries that can be overlayed in the rootfs while [build
 
 Kairos supports three types of bundles:
 
-- **Container**: This type is a bare container that simply contains files that need to be copied to the system. It is useful for copying over configuration files, scripts, or any other static content that you want to include on your system (prefixed with `container:` or `docker:`).
+- **Container**: This type is a bare container that simply contains files that need to be copied to the system. It is useful for copying over configuration files, scripts, or any other static content that you want to include on your system (prefixed with `container://` or `docker://`).
 
-- **Run**: This type is also a bare container, but it comes with a script that can be run during the installation phase to add custom logic. This is useful for performing any necessary setup or configuration tasks that need to be done before the cluster is fully deployed (prefixed with `run:`).
+- **Run**: This type is also a bare container, but it comes with a script that can be run during the installation phase to add custom logic. This is useful for performing any necessary setup or configuration tasks that need to be done before the cluster is fully deployed (prefixed with `run://`).
 
-- **Package**: This type is a [luet](https://luet.io) package that will be installed in the system. It requires you to specify a `luet` repository in order to work. Luet packages are a powerful way to manage dependencies and install software on your system (prefixed with `luet:`).
+- **Package**: This type is a [luet](https://luet.io) package that will be installed in the system (prefixed with `package://`). In the cloud config it needs a `repository` in the bundle entry, as `TYPE://URL` (for example `docker://quay.io/kairos/packages`). `kairos-agent install-bundle` uses that repository when `--repository` is not given. It also needs the `luet` binary on the system, which the Kairos images do not ship, so add it to your image first.
 
 You can also specify `local_file: true` in the bundles configuration. In that case the bundle's URL is translated as an absolute path to an image tarball on the filesystem.
 This feature can be used in airgap situations, where you can pre-add bundles to the image before deployment.

@@ -90,9 +90,9 @@ installed has no effect.
 There are two moments to choose between, and they behave differently:
 
 - `install.bundles` runs at install time, from the live media. At that point the
-  installed system is not the running root: only the persistent partition,
-  mounted at `/usr/local`, and the extensions directory are written through to
-  the node. This is why install time bundles are mostly used to place system
+  installed system is not the running root: only the OEM partition, mounted at
+  `/oem`, the persistent partition, mounted at `/usr/local`, and the extensions
+  directory are written through to the node. This is why install time bundles are mostly used to place system
   extensions rather than to install software directly.
 - `bundles` runs on the first boot of the installed node, before Kubernetes
   starts on a standard image. Use this one to make changes to the installed

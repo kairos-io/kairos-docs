@@ -30,7 +30,7 @@ As of systemd 255, there is no way to mark overlay hierarchies as mutable. Howev
 
 To allow system extensions to provide content under `/opt`, you can modify the `systemd-sysext` configuration using Kairos cloud config.
 
-Below is an example cloud-init YAML you can embed in your OEM configuration or custom image. It ensures that `/opt` is registered as a sysext hierarchy both in normal and Trusted Boot installations. In here we are overriding the existing files to include the `/opt` directory in the `SYSTEMD_SYSEXT_HIERARCHIES` environment variable that Kairos sets by default.
+Below is an example cloud-init YAML you can embed in your OEM configuration or custom image. It ensures that `/opt` is registered as a sysext hierarchy both in normal and Trusted Boot installations. In here we are overriding the existing files to include the `/opt` directory in the `SYSTEMD_SYSEXT_HIERARCHIES` environment variable that Kairos sets by default (`/usr/bin:/usr/share:/usr/lib:/usr/include:/usr/src:/usr/sbin`). Do not add `/usr/local` paths to the list: `/usr/local` is the persistent partition, and a merged hierarchy is read-only.
 
 ```yaml
 name: "sysext using /opt"
@@ -47,10 +47,10 @@ stages:
             [Service]
             TimeoutStartSec=10
             ExecStart=
-            ExecStart=systemd-sysext refresh --image-policy="root=verity+signed+absent:usr=verity+signed+absent"
+            ExecStart=systemd-sysext refresh --image-policy="root=signed+absent:usr=signed+absent"
             ExecReload=
-            ExecReload=systemd-sysext refresh --image-policy="root=verity+signed+absent:usr=verity+signed+absent"
-            Environment="SYSTEMD_SYSEXT_HIERARCHIES=/usr/local/bin:/usr/local/sbin:/usr/local/include:/usr/local/lib:/usr/local/share:/usr/local/src:/usr/bin:/usr/share:/usr/lib:/usr/include:/usr/src:/usr/sbin:/opt"
+            ExecReload=systemd-sysext refresh --image-policy="root=signed+absent:usr=signed+absent"
+            Environment="SYSTEMD_SYSEXT_HIERARCHIES=/usr/bin:/usr/share:/usr/lib:/usr/include:/usr/src:/usr/sbin:/opt"
             [Unit]
             JobRunningTimeoutSec=5
 
@@ -68,7 +68,7 @@ stages:
             ExecStart=systemd-sysext refresh --image-policy="root=verity+absent:usr=verity+absent"
             ExecReload=
             ExecReload=systemd-sysext refresh --image-policy="root=verity+absent:usr=verity+absent"
-            Environment="SYSTEMD_SYSEXT_HIERARCHIES=/usr/local/bin:/usr/local/sbin:/usr/local/include:/usr/local/lib:/usr/local/share:/usr/local/src:/usr/bin:/usr/share:/usr/lib:/usr/include:/usr/src:/usr/sbin:/opt"
+            Environment="SYSTEMD_SYSEXT_HIERARCHIES=/usr/bin:/usr/share:/usr/lib:/usr/include:/usr/src:/usr/sbin:/opt"
             [Unit]
             JobRunningTimeoutSec=5
 
@@ -80,7 +80,7 @@ stages:
           owner: 0
           group: 0
           content: |
-            export SYSTEMD_SYSEXT_HIERARCHIES="/usr/local/bin:/usr/local/sbin:/usr/local/include:/usr/local/lib:/usr/local/share:/usr/local/src:/usr/bin:/usr/share:/usr/lib:/usr/include:/usr/src:/usr/sbin:/opt"
+            export SYSTEMD_SYSEXT_HIERARCHIES="/usr/bin:/usr/share:/usr/lib:/usr/include:/usr/src:/usr/sbin:/opt"
 
     - name: "systemd-sysext initramfs settings"
       if: '[ -e "/sbin/systemctl" ] || [ -e "/usr/bin/systemctl" ] || [ -e "/usr/sbin/systemctl" ] || [ -e "/bin/systemctl" ]'

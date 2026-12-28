@@ -83,7 +83,13 @@ sudo kairos-agent upgrade --recovery --source oci:{{< OCI variant="standard" >}}
 
 ## What about the passive system?
 
-The passive system is the one that is not running. It is not possible to upgrade it directly. The passive system will be upgraded when the active system is rebooted.
+The passive system is a copy of the system you ran before the last upgrade, kept so you can boot it if the new one does not work. You do not upgrade it yourself.
+
+An upgrade first moves the current active image to passive, then writes the new image as active. After the upgrade, passive holds the system you were running before it.
+
+When the machine is booted from the passive system, the upgrade writes the new active image and leaves passive as it is, so a broken active image never replaces a working passive one. Trusted boot installations always move the active entry to passive, even when booted from passive.
+
+Upgrading the recovery system with `--recovery` does not change the passive system.
 
 ## Upgrading single entries (trusted boot installations)
 

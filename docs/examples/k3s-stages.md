@@ -5,7 +5,7 @@ description: This section describes a method to run stages with k3s.
 ---
 
 :::info Info
-This tutorial is based on Debian Bookworm. Unit file configurations vary across distributions, and we are not able to test them all, but they should be easily adaptable from this tutorial.
+This tutorial uses the Hadron standard image with k3s. Unit file configurations vary across distributions, and we are not able to test them all, but they should be easily adaptable from this tutorial.
 :::
 # Introduction
 
@@ -33,7 +33,7 @@ The main step is to create an image that has the systemd units we need to run ou
 
 
 ```dockerfile
-FROM quay.io/kairos/debian:bookworm-standard-amd64-generic-v3.2.1-k3sv1.29.9-k3s1
+FROM {{< OCI variant="standard" >}}
 
 # Add unit files
 # This can be adapted to any service running on the system, such as k3s-server to run a stage when the server is ready
@@ -60,20 +60,7 @@ We use a systemd unit to hook into the lifecycle of the k3s service and run our 
 
 Then we generate a new artifact using that dockerfile:
 ```bash
-$ docker build -t k3s-stage-kairos .
-[+] Building 0.6s (7/7) FINISHED                                                                         docker:default
- => [internal] load build definition from Dockerfile                                                               0.1s
- => => transferring dockerfile: 793B                                                                               0.0s
- => [internal] load metadata for quay.io/kairos/debian:bookworm-standard-amd64-generic-v3.2.1-k3sv1.29.9-k3s1      0.2s
- => [internal] load .dockerignore                                                                                  0.1s
- => => transferring context: 2B                                                                                    0.0s
- => [1/3] FROM quay.io/kairos/debian:bookworm-standard-amd64-generic-v3.2.1-k3sv1.29.9-k3s1@sha256:6601bbdfb4c5d2  0.0s
- => CACHED [2/3] RUN <<EOF cat >> /etc/systemd/system/k3s-ready.service                                            0.0s
- => CACHED [3/3] RUN systemctl enable k3s-ready.service                                                            0.0s
- => exporting to image                                                                                             0.0s
- => => exporting layers                                                                                            0.0s
- => => writing image sha256:08b48d7fa78ad75755e47b18d4401c06405174bfc047f43352c13ee84662fd4f                       0.0s
- => => naming to docker.io/library/k3s-stage-kairos           
+docker build -t k3s-stage-kairos .
 ```
 
 ### Build an iso from that artifact

@@ -57,7 +57,7 @@ Optionally, full connectivity can be established by bringing up a TUN interface,
 The coordination process in Kairos is designed to be resilient and self-coordinated, with no need for complex network configurations or control management interfaces. By using this approach, Kairos simplifies the process of deploying and managing Kubernetes clusters at the edge, making it easy for users to focus on running and scaling their applications.
 
 <p align="center">
-<img src="https://mudler.github.io/edgevpn/docs/concepts/architecture/edevpn_bootstrap_hu8e61a09dccbf3a67bf1fc604ae4924fd_64246_1200x550_fit_catmullrom_3.png">
+<img src="/images/edgevpn/bootstrap.png" alt="EdgeVPN bootstrap phases: DHT and mDNS peer discovery, gossip network, full connectivity" />
 </p>
 
 ### Why Peer-to-Peer?

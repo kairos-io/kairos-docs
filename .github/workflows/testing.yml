@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   validate-release-artifacts:
     runs-on: ubuntu-latest
@@ -26,6 +29,22 @@ jobs:
 
       - name: Validate release artifacts
         run: npm run validate:release-artifacts
+
+  validate-cli-flags:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Validate documented kairos-init flags
+        run: npm run validate:cli-flags
 
   test-scripts:
     runs-on: ubuntu-latest
@@ -50,3 +69,21 @@ jobs:
 
       - name: Run plugin tests
         run: npm run test:plugins
+
+  validate-doc-yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate the YAML blocks in the docs
+        run: npm run validate:doc-yaml

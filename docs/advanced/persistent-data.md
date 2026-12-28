@@ -39,8 +39,8 @@ The `persistent` partition takes the rest of the disk. Only one partition can fi
 The [hadron-layers](https://github.com/kairos-io/hadron-layers) project publishes a `zfs` layer: the OpenZFS kernel module, the tools and the systemd units. Keep the pool on its own disk. ZFS holds your data, and the rollback of the operating system still comes from the OCI images.
 
 ```dockerfile
-FROM ghcr.io/kairos-io/hadron-layers/zfs:2.4.4 AS zfs
-FROM quay.io/kairos/hadron:v0.5.3-core-amd64-generic-v4.4.0-rc2
+FROM ghcr.io/kairos-io/hadron-layers/zfs:2.4.5-k7.3.0 AS zfs
+FROM quay.io/kairos/hadron:v0.6.3-core-amd64-generic-v4.9.3
 COPY --from=zfs / /
 RUN for k in /usr/lib/modules/*; do depmod -a "$(basename "$k")"; done && \
     systemctl enable zfs.target zfs-import.target zfs-import-cache.service \
@@ -49,7 +49,7 @@ RUN for k in /usr/lib/modules/*; do depmod -a "$(basename "$k")"; done && \
 
 Things to know:
 
-- The layer must match the kernel of the Hadron release you build on. Use the layer tag and the Hadron tag that belong together; the versions above are the ones tested.
+- The layer must match the kernel of the Hadron release you build on. Kernel module layers are published as `<version>-k<kernel>`, for example `2.4.5-k7.3.0` for kernel `7.3.0`. The plain `<version>` tag moves to the newest kernel the layer was built for, so pin the `-k` tag. To see the kernel of an image, list `/usr/lib/modules` in it.
 - The layer ships the unit files and a preset, but the preset is not applied. Without the `systemctl enable` line, the pool is not imported at boot.
 - The root file system is read-only. Mount the pool under a writable path such as `/usr/local/...`, or use `mountpoint=none`.
 - Create the pool once, for example `zpool create -m /usr/local/zfsdata data /dev/vdb`. `/etc/zfs` is persistent, so the pool cache survives upgrades.

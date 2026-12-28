@@ -7,7 +7,7 @@ description: This section describe examples on how to use AuroraBoot and Kairos 
 If you want to create an [airgap K3s installation](https://docs.k3s.io/installation/airgap), Kairos provides a convenient way to do so using AuroraBoot. In this guide, we will go through the process of creating a custom ISO of Kairos that contains a configuration file and a [bundle](/docs/advanced/bundles) that executes preparatory steps after installation. The bundle will overlay new files in the system and prepare the node for having an airgapped K3s installation.
 
 :::tip Note
-If you already have a Kubernetes cluster, you can use the osbuilder controller to generate container images with your additional files already inside.
+If you already have a Kubernetes cluster, you can use the [Kairos operator](/operator-docs/osartifact/) to build images with your additional files already inside.
 :::
 ## Prerequisites
 
@@ -15,7 +15,7 @@ Docker running in the host
 
 ## Creating the Bundle
 
-First, we need to create a bundle that contains the K3s images used for the airgap installation. The bundle will place the images in the `/var/lib/rancher/k3s/agent/images` directory. The `/var/lib/rancher` is already configured as persistent by Kairos defaults and every change to that directory persist reboots. You can add additional persistent paths in the system with [the cloud config](/docs/advanced/customizing#bind-mounts)
+First, we need to create a bundle that contains the K3s images used for the airgap installation. The images must match the K3s version shipped in the Kairos image you install, otherwise K3s does not find them and tries to pull its images from the network. The bundle will place the images in the `/var/lib/rancher/k3s/agent/images` directory. The `/var/lib/rancher` is already configured as persistent by Kairos defaults and every change to that directory persist reboots. You can add additional persistent paths in the system with [the cloud config](/docs/advanced/customizing#bind-mounts)
 
 1. Create a new directory named `images-bundle`, and create a new file inside it called `Dockerfile`.
 2. Paste the following code into the `Dockerfile`:
@@ -23,7 +23,7 @@ First, we need to create a bundle that contains the K3s images used for the airg
 ```Dockerfile
 FROM alpine AS alpine
 WORKDIR /build
-RUN wget https://github.com/k3s-io/k3s/releases/download/v1.23.16%2Bk3s1/k3s-airgap-images-amd64.tar.gz
+RUN wget https://github.com/k3s-io/k3s/releases/download/{{< K3sVersion >}}/k3s-airgap-images-amd64.tar.gz
 
 FROM scratch
 COPY ./run.sh /
@@ -41,16 +41,16 @@ cp -rfv assets/k3s-airgap-images-amd64.tar.gz /usr/local/.state/var-lib-rancher.
 ```bash
 chmod +x run.sh
 ```
-5. Build the container image by running the following command inside the images-bundle directory. This will save the image as `data/bundle.tar`:
+5. Build the container image by running the following command inside the images-bundle directory:
 ```bash
 docker build -t images-bundle .
 ```
-6. Save the bundle:
+6. Save the bundle as `data/bundle.tar`, next to the `images-bundle` directory:
 
-```
-# create a directory
-$ mkdir data
-$ docker save images-bundle -o data/bundle.tar
+```bash
+cd ..
+mkdir data
+docker save images-bundle -o data/bundle.tar
 ```
 
 ## Building the Offline ISO for Airgap
@@ -78,6 +78,8 @@ fail_on_bundles_errors: true
 users:
 - name: "kairos"                       # The username for the user.
   passwd: "kairos"                      # The password for the user.
+  groups:
+  - admin                              # At least one user must be in the admin group.
   ssh_authorized_keys:                  # A list of SSH keys to add to the user's authorized keys.
   - github:mudler                       # A key from the user's GitHub account.
 
@@ -106,9 +108,7 @@ docker run -v $PWD/cloud-config.yaml:/cloud-config.yaml \
              --set "state_dir=/tmp/auroraboot"
 ```
 
-The resulting ISO should be available at: `build/iso/kairos.iso`
-
-This example is also available in the [Kairos repository](https://github.com/kairos-io/kairos/tree/master/auroraboot/examples/airgap) in the `auroraboot/examples/airgap` directory, where you can run `build_docker.sh` to reproduce the example.
+The resulting ISO is written to the `build` directory and named after the image, for example `build/kairos-{{< FlavorCode >}}-{{< FlavorReleaseCode >}}-standard-amd64-generic-{{< KairosVersion >}}-k3s{{< K3sVersion >}}.iso`. The bundle and the cloud config sit at the root of the ISO, which is mounted at `/run/initramfs/live` when the installer boots.
 
 ## See also
 

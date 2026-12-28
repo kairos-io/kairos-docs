@@ -10,7 +10,7 @@ For each stage in the cloud-init file, various modules are available that
 implement different functionality each. This page describes what each one does
 and how to use it.
 
-The order in this document is also [the order in which they are executed](https://github.com/kairos-io/kairos/blob/master/agent/pkg/cloudinit/cloudinit.go).
+The order in this document is also [the order in which they are executed](https://github.com/mudler/yip/blob/master/pkg/executor/executor.go).
 
 ### `dns`
 
@@ -49,14 +49,14 @@ stages:
           owner: 0
           group: 0
           timeout: 0
-          owner_string: "root"
+          ownerstring: "root"
         - path: /tmp/out
           url: "https://www...."
           permissions: 0700
           owner: 0
           group: 0
           timeout: 0
-          owner_string: "root"
+          ownerstring: "root"
 ```
 
 ### `git`
@@ -135,7 +135,7 @@ stages:
         owner: 1000
         group: 100
         # or
-        # owner_string: "user:group", or "user"
+        # ownerstring: "user:group", or "user"
 ```
 
 ### `commands`
@@ -232,7 +232,7 @@ stages:
       users:
         bastion:
           passwd: "strongpassword"
-          homedir: "/home/foo
+          homedir: "/home/foo"
 ```
 
 ### `authorized_keys`
@@ -268,7 +268,7 @@ stages:
 
 ### `timesyncd`
 
-Sets the `systemd-timesyncd` daemon file (`/etc/system/timesyncd.conf`) file accordingly. The documentation for `timesyncd` and all the options can be found [here](https://www.freedesktop.org/software/systemd/man/timesyncd.conf.html).
+Writes the options to `/etc/systemd/timesyncd.conf.d/10-yip.conf`, a drop-in file for the `systemd-timesyncd` daemon. The documentation for `timesyncd` and all the options can be found [here](https://www.freedesktop.org/software/systemd/man/timesyncd.conf.html).
 
 ```yaml
 #cloud-config
