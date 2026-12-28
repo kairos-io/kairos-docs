@@ -139,7 +139,7 @@ Here is a list of flags, explanation and what are the possible and default value
 | Flag                       | Explanation                                                       | Possible values            | Default value   |
 |----------------------------|-------------------------------------------------------------------|----------------------------|-----------------|
 | -v                         | Set version of the artifact that we are building                  | Any                        | None (REQUIRED) |
-| -l                         | Sets the log level                                                | info,warn,debug,trace      | info            |
+| -l                         | Sets the log level                                                | info,warn,error,debug,trace | info           |
 | -s                         | Sets the stage to run                                             | install, init, all         | all             |
 | -m                         | Sets the model — pulls in board-specific packages, kernels and cloud-configs. See [Supported device targets](#supported-device-targets). | generic, rpi3, rpi4, nvidia-jetson-agx-orin, nvidia-jetson-orin-nx, nvidia-jetson-thor, nvidia-dgx-spark | generic         |
 | -p / --provider            | Provider plugin name (repeatable for multiple providers)          | e.g. k3s, k0s              | None            |
@@ -149,6 +149,8 @@ Here is a list of flags, explanation and what are the possible and default value
 | --fips                     | Use FIPS 140-2 compliance packages for images                     | bool                       | false           |
 | -x                         | Enable the loading of stage extensions                            | bool                       | false           |
 | --skip-step                 | Skip the given steps during the image build                       | Steps or Stages            | None            |
+| --dry-run                  | Print the resolved yip stages to stdout and exit, without running them | bool                       | false           |
+| --skip-check               | Do not check first that the base system can become a Kairos system | bool                       | false           |
 
 When you pass `--provider k3s` (or `-p k3s`), kairos-init registers the provider and expects you to pass the version via `--provider-k3s-version` and optionally a config path via `--provider-k3s-config`. Same pattern applies for other providers (e.g. k0s).
 
