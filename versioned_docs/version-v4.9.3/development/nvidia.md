@@ -158,14 +158,23 @@ echo "" > ./bootloader/extlinux.conf
 
 ### Prepare Partitions
 
-We need to prepare the partitions from the container image we want to boot, in order to achieve this, we can use `osbuilder`, which will prepare the `img` files ready to be flashed for the SDK:
+We need to prepare the partitions from the container image we want to boot. [AuroraBoot](/docs/reference/auroraboot/) prepares the `img` files ready to be flashed for the SDK with `disk.partitions=true`:
 
 ```bash
 cd Linux_for_Tegra
-docker run --privileged -e container_image=$IMAGE -v $PWD/bootloader:/bootloader --entrypoint /prepare_nvidia_orin_images.sh -ti --rm quay.io/kairos/auroraboot:{{< AuroraBootVersion  >}}
+docker run --rm --privileged --platform=linux/arm64 \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$PWD/bootloader:/output" \
+  quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
+  --set "arch=arm64" \
+  --set "container_image=$IMAGE" \
+  --set "state_dir=/output" \
+  --set "disable_http_server=true" \
+  --set "disable_netboot=true" \
+  --set "disk.partitions=true"
 ```
 
-This command should create `efi.img`, `oem.img`, `persistent.img`, `recovery_partition.img`, `state_partition.img` in the `bootloader` directory
+This command creates `efi.img`, `oem.img` and `recovery_partition.img` in the `bootloader` directory. On the first boot, Kairos creates `COS_STATE` and `COS_PERSISTENT` from the remaining disk space through the standard reset flow.
 
 ### Configure the SDK
 
@@ -194,28 +203,12 @@ For the Jetson Nano, the configuration file for the partitions is located at `bo
             <filename> recovery_partition.img </filename>
             <description>  </description>
         </partition>
-        <partition name="COS_STATE" type="data">
-            <allocation_policy> sequential </allocation_policy>
-            <filesystem_type> basic </filesystem_type>
-            <size> 5234491392 </size>
-            <allocation_attribute>  0x8 </allocation_attribute>
-            <filename> state_partition.img </filename>
-            <description>  </description>
-        </partition>
         <partition name="COS_OEM" type="data">
             <allocation_policy> sequential </allocation_policy>
             <filesystem_type> basic </filesystem_type>
             <size> 67108864 </size>
             <allocation_attribute>  0x8 </allocation_attribute>
             <filename> oem.img </filename>
-            <description>  </description>
-        </partition>
-        <partition name="COS_PERSISTENT" type="data">
-            <allocation_policy> sequential </allocation_policy>
-            <filesystem_type> basic </filesystem_type>
-            <size> 2147483648 </size>
-            <allocation_attribute>  0x8 </allocation_attribute>
-            <filename> persistent.img </filename>
             <description>  </description>
         </partition>
 ```
@@ -227,9 +220,7 @@ If you didn't changed the default size of the images you should be fine, however
 ```bash
 stat -c %s bootloader/efi.img
 stat -c %s bootloader/recovery_partition.img
-stat -c %s bootloader/state_partition.img
 stat -c %s bootloader/oem.img
-stat -c %s bootloader/persistent.img
 ```
 
 ### Flash
@@ -255,7 +246,7 @@ To flash the configuration to the board, run:
 
 ## Troubleshooting notes
 
-You can use `picom` to see the serial console:
+You can use `picocom` to see the serial console:
 
 ```bash
 picocom -b 115200 /dev/ttyUSB0
