@@ -25,6 +25,8 @@ _curl_github() {
 _curl_raw() {
   case "$1" in
     */kairos-init/refs/tags/v0.9.9/Makefile) printf 'AGENT_VERSION := v2.1.0\\nIMMUCORE_VERSION := v0.5.0\\nPROVIDER_KAIROS_VERSION := v1.2.3\\n' ;;
+    */kairos/refs/tags/v9.0.0/images/Dockerfile) printf 'ARG KAIROS_INIT=v4.5.0\\n' ;;
+    */kairos/refs/tags/v4.0.0/images/Dockerfile) printf 'ARG KAIROS_INIT=v0.9.9\\n' ;;
     *) return 22 ;;
   esac
 }
@@ -65,4 +67,19 @@ test('an earlier release without a Makefile is an error', () => {
   const {status, stderr} = componentVersions('v8.8.8', 'v4.0.0');
   assert.notEqual(status, 0);
   assert.match(stderr, /Failed to fetch Makefile/);
+});
+
+function kairosInitVersion(kairosVersion) {
+  const script = `source "${utils}"\n${STUBS}\nget_kairos_init_version "$1"`;
+  const result = spawnSync('bash', ['-c', script, 'bash', kairosVersion], {encoding: 'utf8'});
+  return {status: result.status, stdout: result.stdout.trim()};
+}
+
+test('a release that ships kairos-init is documented with its own kairos-init', () => {
+  // The Dockerfile default (v4.5.0 in the stub) is not what the release was built with.
+  assert.deepEqual(kairosInitVersion('v9.0.0'), {status: 0, stdout: 'v9.0.0'});
+});
+
+test('an earlier release reads kairos-init from the Dockerfile', () => {
+  assert.deepEqual(kairosInitVersion('v4.0.0'), {status: 0, stdout: 'v0.9.9'});
 });

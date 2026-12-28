@@ -72,6 +72,16 @@ release_branch_exists() {
 # Returns: KAIROS_INIT version or empty string on error
 get_kairos_init_version() {
     local version="$1"
+
+    # kairos-init is released with Kairos since it moved into the Kairos
+    # repository, and the release images are built with that same tag. The
+    # KAIROS_INIT default in images/Dockerfile is only a fallback for local
+    # builds and stays behind.
+    if release_ships_core_components "$version"; then
+        echo "$version"
+        return 0
+    fi
+
     local dockerfile_url="https://raw.githubusercontent.com/kairos-io/kairos/refs/tags/$version/images/Dockerfile"
     local response
     
