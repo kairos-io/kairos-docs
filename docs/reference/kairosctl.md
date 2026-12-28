@@ -70,23 +70,18 @@ Generates a new Kairos configuration file which can be used as cloud-init, with 
 
 ```
 $ ./provider-kairos create-config
-kairos:
-  network_token: b3RwOgogIGRodDoKICAgIGludGVydmFsOiA5MjIzMzcyMDM2ODU0Nzc1ODA3CiAgICBrZXk6IEVCMzJJMlNXTjJCNFBHNEtCWTNBUVBBS0FWRTY0Q0VLVUlDTktTUFVWVU5BWTM0QklEQ0EKICAgIGxlbmd0aDogMzIKICBjcnlwdG86CiAgICBpbnRlcnZhbDogOTIyMzM3MjAzNjg1NDc3NTgwNwogICAga2V5OiBDMk1RRk5DWEFVRElPWjVHM1pZUUIzVEVHTzVXVEdQR1pZSEVQQkY3SFEyVUROUlZCTkxRCiAgICBsZW5ndGg6IDMyCnJvb206IGp6Q29kQVVOWUZSUklQU3JISmx4d1BVUnVxTGJQQnh4CnJlbmRlenZvdXM6IG5NckRCbllyVVBMdnFPV0Z2dWZvTktXek1adEJIRmpzCm1kbnM6IGpQUUhIbVZza2x6V29xbWNkeVlnbVhMSVFjTE1HUFN6Cm1heF9tZXNzYWdlX3NpemU6IDIwOTcxNTIwCg==
-  offline: false
-  reboot: false
-  device: ""
-  poweroff: false
+#cloud-config
+
+p2p:
+    network_token: b3RwOgogIGRodDoKICAgIGludGVydmFsOiA5MjIzMzcyMDM2ODU0Nzc1ODA3CiAgICBrZXk6IEVCMzJJMlNXTjJCNFBHNEtCWTNBUVBBS0FWRTY0Q0VLVUlDTktTUFVWVU5BWTM0QklEQ0EKICAgIGxlbmd0aDogMzIKICBjcnlwdG86CiAgICBpbnRlcnZhbDogOTIyMzM3MjAzNjg1NDc3NTgwNwogICAga2V5OiBDMk1RRk5DWEFVRElPWjVHM1pZUUIzVEVHTzVXVEdQR1pZSEVQQkY3SFEyVUROUlZCTkxRCiAgICBsZW5ndGg6IDMyCnJvb206IGp6Q29kQVVOWUZSUklQU3JISmx4d1BVUnVxTGJQQnh4CnJlbmRlenZvdXM6IG5NckRCbllyVVBMdnFPV0Z2dWZvTktXek1adEJIRmpzCm1kbnM6IGpQUUhIbVZza2x6V29xbWNkeVlnbVhMSVFjTE1HUFN6Cm1heF9tZXNzYWdlX3NpemU6IDIwOTcxNTIwCg==
 ```
 
 Now you can use this in your configuration file to create new Kairos nodes:
 
 ```yaml
-kairos:
+#cloud-config
+p2p:
   network_token: b3RwOgogIGRodDoKICAgIGludGVydmFsOiA5MjIzMzcyMDM2ODU0Nzc1ODA3CiAgICBrZXk6IEVCMzJJMlNXTjJCNFBHNEtCWTNBUVBBS0FWRTY0Q0VLVUlDTktTUFVWVU5BWTM0QklEQ0EKICAgIGxlbmd0aDogMzIKICBjcnlwdG86CiAgICBpbnRlcnZhbDogOTIyMzM3MjAzNjg1NDc3NTgwNwogICAga2V5OiBDMk1RRk5DWEFVRElPWjVHM1pZUUIzVEVHTzVXVEdQR1pZSEVQQkY3SFEyVUROUlZCTkxRCiAgICBsZW5ndGg6IDMyCnJvb206IGp6Q29kQVVOWUZSUklQU3JISmx4d1BVUnVxTGJQQnh4CnJlbmRlenZvdXM6IG5NckRCbllyVVBMdnFPV0Z2dWZvTktXek1adEJIRmpzCm1kbnM6IGpQUUhIbVZza2x6V29xbWNkeVlnbVhMSVFjTE1HUFN6Cm1heF9tZXNzYWdlX3NpemU6IDIwOTcxNTIwCg==
-  offline: false
-  reboot: false
-  device: ""
-  poweroff: false
 
 stages:
   network:
@@ -108,12 +103,9 @@ b3RwOgogIGRodDoKICAgIGludGVydmFsOiA5MjIzMzcyMDM2ODU0Nzc1ODA3CiAgICBrZXk6IFhMMjRY
 And now:
 
 ```yaml
-kairos:
+#cloud-config
+p2p:
   network_token: b3RwOgogIGRodDoKICAgIGludGVydmFsOiA5MjIzMzcyMDM2ODU0Nzc1ODA3CiAgICBrZXk6IFhMMjRYUk1MTlFOQ1pJQTU0SVFLQ1laMk83SENQWEFBU1ZKN0tZSTQ3MzVaUkpKSktRSEEKICAgIGxlbmd0aDogMzIKICBjcnlwdG86CiAgICBpbnRlcnZhbDogOTIyMzM3MjAzNjg1NDc3NTgwNwogICAga2V5OiBMR1dMWFBTUllaU0ZERDdOT0pBNzdKV0ZWQjRHVkZBMjJIWlZPWU1VT0lNSFVYNFZXUURRCiAgICBsZW5ndGg6IDMyCnJvb206IFRtcUt5VnFHQ1ZZam9TRm9CTEVNRGVEdmJzelBkVEdoCnJlbmRlenZvdXM6IGttb3J4Q21sY2NjVVppWmdkSW5xTERvTGJtS3ZGdm9mCm1kbnM6IEZkWVdQc2R4aHdvWHZlb0VzSXNnVHRXbEJUbE9IVHJmCm1heF9tZXNzYWdlX3NpemU6IDIwOTcxNTIwCg==
-  offline: false
-  reboot: false
-  device: ""
-  poweroff: false
 
 stages:
   network:
@@ -144,7 +136,7 @@ OPTIONS:
    --token value                              New network token. Overridden by a positional argument. [$TOKEN]
    --root-dir value                           Root directory the edgevpn service files are written under. (default: "/")
    --restart                                  Restart the edgevpn service after writing the new config. (default: false)
-   --api value                                Edgevpn API endpoint. (default: "http://127.0.0.1:8080") [$EDGEVPN_API]
+   --api value                                Edgevpn API endpoint. Accepts a TCP URL (e.g. http://127.0.0.1:8080) or a unix socket path with the 'unix://' prefix (e.g. unix:///run/edgevpn.sock). Defaults to whatever the local edgevpn daemon was configured to listen on, and to the address the bridge command serves when there is no local daemon, so it normally needs no setting. (default: "http://127.0.0.1:8080") [$EDGEVPN_API]
    --network-id value                         Kubernetes Network Deployment ID (default: "kairos") [$EDGEVPN_NETWORK_ID]
 ```
 
@@ -160,12 +152,12 @@ USAGE:
     register [command options] [arguments...]
 
 OPTIONS:
-   --config value
-   --device value
-   --reboot
-   --poweroff
-   --log-level value
-   --timeout value
+   --config value     Kairos YAML configuration file
+   --device value     Device used for the installation target
+   --reboot           Reboot node after installation (default: false)
+   --poweroff         Shutdown node after installation (default: false)
+   --log-level value  Set log level
+   --timeout value    Give up if the node has not paired within this duration. 0 waits forever. (default: 15m0s)
 ```
 
 When booting Kairos via ISO, the boot process ends up in displaying a QR code which can be parsed by `provider-kairos register` from another machine.
@@ -194,7 +186,7 @@ A `--device` and a `--config` file are required in order to have a functional in
 
 Connect to the nodes in the VPN P2P network by creating a tun device on the host.
 
-It needs a `--network-token`(`$NETWORK_TOKEN`) argument and exposes an API endpoint available at [localhost:8080](http://localhost:8080) to monitor the network status.
+It needs a `--token` (`$EDGEVPNTOKEN`) argument and exposes an API endpoint available at [localhost:8080](http://localhost:8080) to monitor the network status.
 
 ## get-kubeconfig
 
