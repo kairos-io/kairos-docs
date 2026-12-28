@@ -94,7 +94,7 @@ ssh_authorized_keys:
 
 ## Provisioning with AuroraBoot
 
-We now can run [AuroraBoot](/docs/reference/auroraboot) with <OCICode variant="standard" /> to provision `openSUSE Leap` machines with those k3s and kairos versions.
+We now can run [AuroraBoot](/docs/reference/auroraboot) with <OCICode variant="standard" /> to provision the machines with that image, which carries Kairos and k3s.
 
 AuroraBoot takes `cloud-config` files also from _STDIN_, so we will pipe the configuration file to it, and specify the container image that we want to use for our nodes:
 
@@ -136,22 +136,22 @@ Afterward, you should be able to ssh to one of the machines and be able to use y
 ``` bash
 $ ssh kairos@IP
 $ sudo su -
-$ k9s
+$ kubectl get nodes
 ```
 
 :::warning Warning
-If k9s doesn't automatically pick up the kubeconfig, you can manually fetch it and pass it to k9s:
+`kubectl` finds the kubeconfig on its own only on the master node, where k3s writes `/etc/rancher/k3s/k3s.yaml`. On a worker, fetch the kubeconfig from the network first:
 
 ``` bash
-$ kairos get-kubeconfig > kubeconfig
-$ KUBECONFIG=kubeconfig k9s
+$ kairos provider get-kubeconfig > kubeconfig
+$ KUBECONFIG=kubeconfig kubectl get nodes
 ```
 :::
 ## Notes
 
 By default, the Kubernetes API endpoint is not exposed outside the VPN. This is an opinionated configuration from Kairos. To check out configurations without VPN, see also [the KubeVIP example](/docs/examples/multi-node-p2p-ha-kubevip).
 
-## Troubleshooing
+## Troubleshooting
 
 During the first-boot, you can check the provisioning status by looking at the `kairos-agent` logs:
 
