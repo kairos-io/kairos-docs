@@ -126,7 +126,9 @@ they do not, the install fails or hangs at the ssh step, so have the key files o
 ## Integrity
 
 The other node is asked for the sha256 of the image, and the copy is refused if what arrived does not hash to it.
-The other node computes it with `sha256sum`, which reads the whole image before the copy starts. This detects a broken transfer or a changed file. It does not
+If the image has a checksum file next to it, such as `active.img.sha256` written with `image-checksum.create`, and the size and
+modification time recorded in it still match the image, the digest is read from that file. Otherwise the other node computes it
+with `sha256sum`, which reads the whole image before the copy starts. This detects a broken transfer or a changed file. It does not
 tell you that the other node runs an image you want.
 
 With `image-checksum.create` on, the node also writes the `.sha256` file for the image it deployed, hashed again once the image is final, and `image-checksum.verify` checks it at boot, like for any other source.
