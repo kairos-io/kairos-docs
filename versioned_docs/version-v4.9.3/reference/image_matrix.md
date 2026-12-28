@@ -108,7 +108,7 @@ Since v4.3 every device-runtime component ships from the Kairos monorepo, so the
 
 ## Software Bill of Materials (SBOM)
 
-Every release image carries its SBOM inside the image, as an SPDX attestation added when the image is built. Read it with Docker:
+Release images carry their SBOM inside the image, as an SPDX attestation added when the image is built. The NVIDIA Jetson images are the exception: they ship without one. Read it with Docker:
 
 ```bash
 docker buildx imagetools inspect <your-image-reference> --format '{{ json .SBOM }}'
