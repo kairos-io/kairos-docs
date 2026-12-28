@@ -22,7 +22,11 @@ That meant that only that distro was supported under SecureBoot as we needed all
 Now, instead of using a single set of artifacts, we use the upstream artifacts directly, so we can support SecureBoot on all the distros that support it directly with the upstream signatures. This also allows us to pinpoint specific bugs of a given artifact with the upstream report.
 
 
-Any of the current supported flavors in Kairos can be used with SecureBoot out of the box in UEFI mode.
+Flavors built from a distribution that ships a signed shim, like Ubuntu, Debian, Fedora, Rocky Linux or openSUSE, can be used with SecureBoot out of the box in UEFI mode on amd64 and arm64.
+
+Hadron builds its own shim from source and does not sign it, so a Hadron image that boots with GRUB does not start with SecureBoot enabled under the default firmware keys. For SecureBoot on Hadron, use [Trusted Boot](./trustedboot.md) with your own keys.
+
+On riscv64 the firmware loads GRUB directly, without a shim, so SecureBoot is not supported there.
 
 Currently Alpine is not supported as it does not provide signed artifacts by default and relies in users generating their own keys to sign those.
 
