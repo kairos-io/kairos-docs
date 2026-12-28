@@ -61,13 +61,15 @@ For provider-related stage names, see [Cloud-init architecture](/docs/architectu
 
 There are multiple providers in the ecosystem.
 
-- **Officially maintained by Kairos**: `provider-kairos`
+- **Officially maintained by Kairos**: `provider-kairos` and `provider-kubernetes`
 - **Community-maintained**: additional providers can be developed and maintained outside the core Kairos organization
 
 The official `provider-kairos` currently includes:
 
 - Kubernetes support for `k3s` and `k0s`.
 - Edge networking capabilities through EdgeVPN for peer-to-peer coordination use cases.
+
+The official [`provider-kubernetes`](https://github.com/kairos-io/provider-kubernetes) bootstraps upstream Kubernetes with `kubeadm`. It is released on its own and ships as ready-made Kairos images (`ghcr.io/kairos-io/provider-kubernetes`), one per supported Kubernetes minor, with the provider at `/system/providers/agent-provider-kubernetes`. See the [Kubernetes Provider docs](/provider-kubernetes-docs/).
 
 Related docs:
 
@@ -81,7 +83,7 @@ Related docs:
 ## Core vs standard, from a provider perspective
 
 - **Core**: no Kubernetes provider selected.
-- **Standard**: a Kubernetes provider is included. In the official path, this means `provider-kairos` with either `k3s` or `k0s`.
+- **Standard**: a Kubernetes provider is included. When you build with Kairos Factory, this means `provider-kairos` with either `k3s` or `k0s`. For `kubeadm`, start from a `provider-kubernetes` image instead.
 
 For concrete build flags and examples, see:
 
