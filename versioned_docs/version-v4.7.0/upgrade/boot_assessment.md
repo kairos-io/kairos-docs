@@ -25,7 +25,7 @@ a non-bootable system. This section describes those measure and how they work.
   By default, Kairos adds `panic=5` to the kernel cmdline. This instructs the kernel to reboot after 5 seconds if a panic occurs.
 
 - "Trusted boot" installations:
-  The same option are included in [the default cmdline](https://github.com/kairos-io/AuroraBoot/blob/5d5bd2742520d654cd1bb865864acc3d37c43e57/pkg/constants/constants.go#L77), when an image is built with aurorabootk([trusted boot docs](/docs/installation/trustedboot)).
+  The same options are included in [the default cmdline](https://github.com/kairos-io/kairos/blob/v4.7.0/auroraboot/pkg/constants/constants.go#L158), when an image is built with auroraboot ([trusted boot docs](/docs/installation/trustedboot)).
 
 ## Automatic reboot in case of systemd crash
 
@@ -33,7 +33,7 @@ a non-bootable system. This section describes those measure and how they work.
   By default, Kairos adds `rd.shell=0 systemd.crash_reboot=yes` to the kernel cmdline. This makes systemd restart in case it crashes ([Read more](https://www.freedesktop.org/software/systemd/man/249/systemd.html#systemd.crash_reboot))
 
 - "Trusted boot" installations:
-  The same options are included in [the default cmdline](https://github.com/kairos-io/AuroraBoot/blob/5d5bd2742520d654cd1bb865864acc3d37c43e57/pkg/constants/constants.go#L77), when an image is built with auroraboot ([trusted boot docs](/docs/installation/trustedboot)).
+  The same options are included in [the default cmdline](https://github.com/kairos-io/kairos/blob/v4.7.0/auroraboot/pkg/constants/constants.go#L158), when an image is built with auroraboot ([trusted boot docs](/docs/installation/trustedboot)).
 
 ## Booting to fallback
 
