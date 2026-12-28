@@ -115,7 +115,7 @@ spec:
 
       # Custom pre-upgrade commands
       echo "Running pre-upgrade tasks..."
-      sed -i 's/something/to/g' /host/oem/99_custom.yaml
+      sed -i 's/something/to/g' /host/oem/90_custom.yaml
 
       # Run the upgrade
       mount --rbind /host/dev /dev
@@ -182,7 +182,7 @@ spec:
     - |
       set -e
       # Replace c3os with kairos in configuration
-      sed -i 's/c3os/kairos/g' /host/oem/99_custom.yaml
+      sed -i 's/c3os/kairos/g' /host/oem/90_custom.yaml
       # Run the upgrade
       mount --rbind /host/dev /dev
       mount --rbind /host/run /run

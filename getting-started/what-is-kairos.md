@@ -47,7 +47,7 @@ More features
 - Configure nodes with a single cloud-init config file for added simplicity
 - Upgrade even in airgap environments with in-cluster container registries
 - Extend your image at runtime or build time with Kubernetes Native APIs
-- Coming soon: CAPI support with full device lifecycle management and more
+- Manage clusters with [Cluster API](/cluster-api-docs/), on virtual machines, bare metal, or a [Kairos fleet](/cluster-api-fleet-docs/)
 - Create private virtual network segments with a full-mesh P2P hybrid VPN network that can stretch up to 10000 km
 
 ## More than a Linux distribution
@@ -116,14 +116,14 @@ Then we can build an OCI artifact which is the base of all things Kairos. Our IS
 
 To build the base artifact we can do:
 ```bash
-docker build -t myBaseKairos:v1.0.0 --build-arg VERSION=v1.0.0 --build-arg BASE_IMAGE=@baseImage -f images/Dockerfile .
+docker build -t my-kairos:v1.0.0 --build-arg VERSION=v1.0.0 --build-arg BASE_IMAGE=ubuntu:24.04 -f images/Dockerfile .
 ```
 
 Then we can build the ISO with the following command for a Kairos core image based on <Flavor/>:
 
 ```bash
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $PWD/build/:/output \
-  quay.io/kairos/auroraboot:v0.5.0 build-iso --output /output/ docker:myBaseKairos:v1.0.0 
+  quay.io/kairos/auroraboot:v0.5.0 build-iso --output /output/ docker:my-kairos:v1.0.0 
 ```
 
 That will generate an ISO file under the build dir that you can use.

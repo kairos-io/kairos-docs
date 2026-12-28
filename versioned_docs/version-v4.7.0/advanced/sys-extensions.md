@@ -35,12 +35,6 @@ Due to the nature of Kairos and its focus on immutability, the out of the box co
 Since it would override and make `/usr` fully RO, it would clash with our persistent partition management, preventing anything to write to persistent.
 
 For this reason, we have specific directories under `/usr` that are used for the extensions instead of the full `/usr` hierarchy. These directories are:
-- /usr/local/bin
-- /usr/local/sbin
-- /usr/local/include
-- /usr/local/lib
-- /usr/local/share
-- /usr/local/src
 - /usr/bin
 - /usr/share
 - /usr/lib
@@ -48,7 +42,7 @@ For this reason, we have specific directories under `/usr` that are used for the
 - /usr/src
 - /usr/sbin
 
-This should cover all the use case for extensions, while preserving our ability to have persistent mounts.
+`/usr/local` is not in the list. The persistent partition is mounted there, and a merged extension makes every directory it covers read-only, so files an extension ships under `/usr/local` are not merged into the system. Put binaries in `/usr/bin` and systemd units in `/usr/lib/systemd/system` instead.
 
 In the case of config extensions, nothing is changed since they are mounted under `/etc` and do not interfere with our persistent partition management.
 
@@ -72,19 +66,19 @@ FROM anchore/grype:latest AS grype
 
 
 FROM scratch
-COPY --from=grype /grype /usr/local/bin/grype
+COPY --from=grype /grype /usr/bin/grype
 ```
 
-Only the files added in the last step will be converted to a sysext, so the contents of the sysext would be the `/usr/local/bin/grype` binary only.
+Only the files added in the last step will be converted to a sysext, so the contents of the sysext would be the `/usr/bin/grype` binary only.
 
 Or for a even more manual one:
 ```dockerfile
 FROM alpine:3.19
 RUN apk add curl
-RUN curl -L https://github.com/Foxboron/sbctl/releases/download/0.15.4/sbctl-0.15.4-linux-amd64.tar.gz | tar xvzf - --strip-components=1 -C /usr/local/bin/
+RUN curl -L https://github.com/Foxboron/sbctl/releases/download/0.15.4/sbctl-0.15.4-linux-amd64.tar.gz | tar xvzf - --strip-components=1 -C /usr/bin/
 ```
 
-Again, only the files in the last step would be converted into a system extension, so we would get the contents of the extracted tar archive at the `/usr/local/bin/` path.
+Again, only the files in the last step would be converted into a system extension, so we would get the contents of the extracted tar archive at the `/usr/bin/` path.
 
 
 After building the chosen Dockerfile, we would just need to run osbuilder with the `sysext` command and the key and certificate, like we would do with `systemd-repart`. Notice that we are binding the local `keys/` dir into the container `/keys` dir for ease of access to the given keys and the current dir under `/build` on the container so we set the `--output=/build` flag when calling auroraboot:
@@ -140,20 +134,18 @@ The directory with the sources needs to be structured in a way that the files ar
 .
 └── v1.29.2+k3s1
     └── usr
-        ├── lib
-        │   └── extension-release.d
-        │       └── extension-release.k3s-v1.29.2+k3s1
-        └── local
-            ├── bin
-            │   ├── crictl -> ./k3s
-            │   ├── ctr -> ./k3s
-            │   ├── k3s
-            │   └── kubectl -> ./k3s
-            └── lib
-                └── systemd
-                    └── system
-                        ├── k3s-agent.service
-                        └── k3s.service
+        ├── bin
+        │   ├── crictl -> ./k3s
+        │   ├── ctr -> ./k3s
+        │   ├── k3s
+        │   └── kubectl -> ./k3s
+        └── lib
+            ├── extension-release.d
+            │   └── extension-release.k3s-v1.29.2+k3s1
+            └── systemd
+                └── system
+                    ├── k3s-agent.service
+                    └── k3s.service
 ```
 
 Then you can use the `systemd-repart` tool to create the sysext image:
@@ -389,7 +381,7 @@ Under Trusted Boot, the extensions signature will be verified and if they dont m
 
 - Sysext images need to be named with the extension `.sysext.raw` to be identified correctly. This is a design choice to avoid conflicts with other files that could be present in the EFI partition and we don't expect this to change in the future. Auroraboot generates the extensions automatically with the correct name, but if you are building them manually with `systemd-repart` make sure to name them correctly.
 - Config extensions need to be named with the extension `.confext.raw` to be identified correctly. This is a design choice to avoid conflicts with other files that could be present in the EFI partition and we don't expect this to change in the future. Auroraboot generates the extensions automatically with the correct name, but if you are building them manually with `systemd-repart` make sure to name them correctly.
-- Any folder that is mounted as a system extension will be mounted as read-only. So if your sysext is mounting `/usr/local/bin` to add binaries, it will be mounted as read-only. Other sysexts can be added and they will be merged correctly, but the final dir will be read-only. This is a limitation of the current systemd version (lower than 256) and will be addressed in future releases.
+- Any folder that is mounted as a system extension will be mounted as read-only. So if your sysext is mounting `/usr/bin` to add binaries, it will be mounted as read-only. Other sysexts can be added and they will be merged correctly, but the final dir will be read-only. This is a limitation of the current systemd version (lower than 256) and will be addressed in future releases.
 - System extensions provided binaries are only available after the `initramfs` stage.
 - Currently only signed+verity sysexts are supported under Trusted Boot (UKI). For non-uki Kairos, the signature is not enforced yet.
 - Sysexts/confexts need to be signed with the same key/cert as the ones used to sign the EFI files. As those are part of the system and available in the EFI firmware, we can extract the public part and verify the sysexts locally. Any of the PK, KEK or DB keys can be used to sign sysexts. This is planned to be expanded in the future to allow signing them with a different key/cert and provide the public keys as part of the install configuration so they can be verified.

@@ -36,7 +36,6 @@ ARG BASE_IMAGE=ubuntu:24.04
 FROM quay.io/kairos/kairos-init:{{< KairosInitVersion  >}} AS kairos-init
 
 FROM ${BASE_IMAGE} AS base-kairos
-ARG VARIANT=core
 ARG MODEL=generic
 ARG TRUSTED_BOOT=false
 ARG PROVIDER_NAME=k3s
@@ -45,8 +44,8 @@ ARG PROVIDER_VERSION
 ARG VERSION
 
 COPY --from=kairos-init /kairos-init /kairos-init
-RUN /kairos-init -l debug -s install -m "${MODEL}" -v "${VARIANT}" -t "${TRUSTED_BOOT}" --provider "${PROVIDER_NAME}" --provider-"${PROVIDER_NAME}"-version "${PROVIDER_VERSION}" --version "${VERSION}"
-RUN /kairos-init -l debug -s init -m "${MODEL}" -v "${VARIANT}" -t "${TRUSTED_BOOT}" --provider "${PROVIDER_NAME}" --provider-"${PROVIDER_NAME}"-version "${PROVIDER_VERSION}" --version "${VERSION}"
+RUN /kairos-init -l debug -s install -m "${MODEL}" -t "${TRUSTED_BOOT}" --provider "${PROVIDER_NAME}" --provider-"${PROVIDER_NAME}"-version "${PROVIDER_VERSION}" --version "${VERSION}"
+RUN /kairos-init -l debug -s init -m "${MODEL}" -t "${TRUSTED_BOOT}" --provider "${PROVIDER_NAME}" --provider-"${PROVIDER_NAME}"-version "${PROVIDER_VERSION}" --version "${VERSION}"
 RUN rm /kairos-init
 EOF
 ```

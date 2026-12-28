@@ -110,7 +110,7 @@ function run(dir, env) {
 // Pull the flavorOptions identifier referenced by a given version block.
 function flavorOptionsRefFor(config, version) {
   const block = config.match(
-    new RegExp(`'${version.replace(/\./g, '\\.')}':\\s*\\{[\\s\\S]*?flavorOptions:\\s*([A-Za-z0-9_]+)`),
+    new RegExp(`'${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}':\\s*\\{[\\s\\S]*?flavorOptions:\\s*([A-Za-z0-9_]+)`),
   );
   return block ? block[1] : null;
 }

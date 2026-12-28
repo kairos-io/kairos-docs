@@ -268,7 +268,7 @@ stages:
 
 ### `timesyncd`
 
-Sets the `systemd-timesyncd` daemon file (`/etc/system/timesyncd.conf`) file accordingly. The documentation for `timesyncd` and all the options can be found [here](https://www.freedesktop.org/software/systemd/man/timesyncd.conf.html).
+Writes the options to `/etc/systemd/timesyncd.conf.d/10-yip.conf`, a drop-in file for the `systemd-timesyncd` daemon. The documentation for `timesyncd` and all the options can be found [here](https://www.freedesktop.org/software/systemd/man/timesyncd.conf.html).
 
 ```yaml
 #cloud-config

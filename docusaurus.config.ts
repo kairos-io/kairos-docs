@@ -118,7 +118,25 @@ const hadronFlavorOptionsV470 = [
   {family: 'hadron', flavor: 'hadron', flavorRelease: 'v0.6.3', label: 'Hadron v0.6.3'},
 ] as const;
 
+const hadronFlavorOptionsV491 = [
+  {family: 'hadron', flavor: 'hadron', flavorRelease: 'v0.6.3', label: 'Hadron v0.6.3'},
+] as const;
+
+const hadronFlavorOptionsV493 = [
+  {family: 'hadron', flavor: 'hadron', flavorRelease: 'v0.6.3', label: 'Hadron v0.6.3'},
+] as const;
+
 const docsVersionCustomFields = {
+  'v4.9.3': {
+    registryURL: 'quay.io/kairos',
+    hadronFlavorRelease: 'v0.6.3',
+    k3sVersion: 'v1.37.3+k3s1',
+    k0sVersion: 'v1.37.4+k0s.0',
+    flavorOptions: hadronFlavorOptionsV493,
+    providerVersion: 'v4.9.3',
+    auroraBootVersion: 'v4.9.3',
+    kairosInitVersion: 'v4.5.0',
+  },
   'v4.7.0': {
     registryURL: 'quay.io/kairos',
     hadronFlavorRelease: 'v0.6.3',
@@ -128,26 +146,6 @@ const docsVersionCustomFields = {
     providerVersion: 'v4.7.0',
     auroraBootVersion: 'v4.7.0',
     kairosInitVersion: 'v4.5.0',
-  },
-  'v4.4.0': {
-    registryURL: 'quay.io/kairos',
-    hadronFlavorRelease: 'v0.6.3',
-    k3sVersion: 'v1.37.1+k3s1',
-    k0sVersion: 'v1.36.4+k0s.1',
-    flavorOptions: hadronFlavorOptionsV440,
-    providerVersion: 'v2.16.4',
-    auroraBootVersion: 'v0.28.0',
-    kairosInitVersion: 'v0.17.3',
-  },
-  'v4.3.0': {
-    registryURL: 'quay.io/kairos',
-    hadronFlavorRelease: 'v0.5.1',
-    k3sVersion: 'v1.36.4+k3s1',
-    k0sVersion: 'v1.36.4+k0s.0',
-    flavorOptions: hadronFlavorOptionsV430,
-    providerVersion: 'v2.16.4',
-    auroraBootVersion: 'v0.27.0',
-    kairosInitVersion: 'v0.17.3',
   },
 } as const;
 
@@ -423,6 +421,32 @@ const config: Config = {
         showLastUpdateAuthor: true,
       },
     ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'cluster-api-docs',
+        path: 'cluster-api-docs',
+        routeBasePath: 'cluster-api-docs',
+        sidebarPath: './sidebarsClusterApi.ts',
+        remarkPlugins: [remarkShortcodeCode],
+        editUrl: 'https://github.com/kairos-io/kairos-docs/tree/main/',
+        showLastUpdateTime: true,
+        showLastUpdateAuthor: true,
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'cluster-api-fleet-docs',
+        path: 'cluster-api-fleet-docs',
+        routeBasePath: 'cluster-api-fleet-docs',
+        sidebarPath: './sidebarsClusterApiFleet.ts',
+        remarkPlugins: [remarkShortcodeCode],
+        editUrl: 'https://github.com/kairos-io/kairos-docs/tree/main/',
+        showLastUpdateTime: true,
+        showLastUpdateAuthor: true,
+      },
+    ],
   ],
 
   themeConfig: {
@@ -430,7 +454,7 @@ const config: Config = {
     image: 'img/Kairos_800x419.png',
     announcementBar: {
       id: 'hadron-linux-out',
-      content: '<a href="https://github.com/kairos-io/kairos/releases/tag/v4.7.0">Kairos v4.7.0</a> is out! 🚀',
+      content: '<a href="https://github.com/kairos-io/kairos/releases/tag/v4.9.3">Kairos v4.9.3</a> is out! 🚀',
       backgroundColor: '#1baaff',
       textColor: '#000000',
       isCloseable: true,
@@ -520,6 +544,14 @@ const config: Config = {
             {
               label: 'Kubernetes Provider Docs',
               to: '/provider-kubernetes-docs/',
+            },
+            {
+              label: 'Cluster API Provider Docs',
+              to: '/cluster-api-docs/',
+            },
+            {
+              label: 'Cluster API Fleet Provider Docs',
+              to: '/cluster-api-fleet-docs/',
             },
           ],
         },
