@@ -12,6 +12,7 @@ Kairos supports the following encryption scenarios:
 1. **Offline mode** - Encryption key for partitions is stored on the machine inside the TPM chip.
 1. **Online mode (Automated)** - Keypair used to encrypt the partition passphrase is stored on the TPM chip, and an external server is used to store the encrypted passphrases.
 1. **Online mode (Manually configured)** - Plaintext passphrase is stored in the KMS server and returned to the node after TPM challenging.
+1. **Passphrase mode** - A passphrase you choose is typed on the console at every boot. No TPM or KMS is needed.
 
 ![encryption1_1674470732563_0](https://user-images.githubusercontent.com/2420543/214405291-97a30f2d-d70a-45ba-b842-5282c722c79e.png)
 
@@ -69,6 +70,10 @@ kcrypt:
 | `kcrypt.nv_index` | Custom Non-Volatile index to use to store encoded blobs |
 | `kcrypt.c_index` | Custom Index for the RSA Key pair |
 | `kcrypt.tpm_device` | Custom TPM device |
+| `kcrypt.method` | Set to `passphrase` to unlock with a passphrase typed at boot instead of the TPM or a KMS. See [Passphrase mode](#passphrase-mode) |
+| `kcrypt.passphrase_file` | File that holds the passphrase when `kcrypt.method` is `passphrase`. Read at install time only |
+| `kcrypt.passphrase_fallback` | Ask for a passphrase on the console when the TPM or the KMS cannot unlock a partition. Defaults to `false`. See [Passphrase fallback](#passphrase-fallback) |
+| `kcrypt.passphrase_timeout` | Seconds the fallback prompt waits before the boot fails. Defaults to `300` |
 
 ## What is not encrypted
 
@@ -81,7 +86,7 @@ Outside Trusted Boot, every scenario on this page, whether the partitions are en
 If either file carries secrets, such as a Kubernetes join token or registry credentials, encrypting `COS_PERSISTENT` does not protect them: they are readable by anyone with the disk. Prefer tokens that expire once the node has joined, for example one created with `k3s token create --ttl 1h`. Cloud config files you place under `/usr/local/cloud-config` live on `COS_PERSISTENT` and are protected when it is encrypted (see [Notes](#notes)).
 :::
 
-Listing `COS_OEM` in `install.encrypted_partitions` encrypts it during installation, but outside Trusted Boot that is only partly supported today: not everything the boot assessment and next-boot selection write to OEM is handled when OEM is encrypted, so do not rely on it in production. Trusted Boot images encrypt both OEM and persistent by default, with the passphrase in the local TPM, and do not have this limit. An encrypted OEM together with a remote KMS on Trusted Boot has not been verified yet.
+Listing `COS_OEM` in `install.encrypted_partitions` encrypts it during installation, but outside Trusted Boot that is only partly supported today: not everything the boot assessment and next-boot selection write to OEM is handled when OEM is encrypted, so do not rely on it in production. Trusted Boot images encrypt both OEM and persistent by default, and seal the disk key to the local TPM. They do not have this limit. An encrypted OEM together with a remote KMS on Trusted Boot has not been verified yet.
 
 ## Requirements
 
@@ -94,6 +99,30 @@ The Kairos encryption design involves three components to manage partitions encr
 - [kcrypt](https://github.com/kairos-io/kairos/tree/master/kcrypt) runs on the machine and attempts to unlock partitions by using plugins to delegate encryption/decryption business logic.
 - [kcrypt-discovery-challenger](https://github.com/kairos-io/kairos/tree/master/kcrypt/discovery) runs on the machine, it is called by `kcrypt` and uses the TPM chip to retrieve the passphrase as described below.
 - [kcrypt-challenger](https://github.com/kairos-io/kairos/tree/master/kcrypt/challenger) is the KMS (Key Management Server) component, deployed in Kubernetes, which manages secrets and partitions of the nodes.
+
+### Which method a node uses
+
+Kairos can encrypt partitions in four ways. It tries them in the order below and uses the first one that applies. It makes this choice again at every unlock.
+
+| Order | Method | Used when | Where the passphrase is kept | Needs |
+| --- | --- | --- | --- | --- |
+| 1 | Passphrase | `kcrypt.method` is `passphrase` | Nowhere. You type it on the console at every boot. | A file named in `kcrypt.passphrase_file` at install time |
+| 2 | Remote KMS | `kcrypt.challenger.challenger_server` is set, or `kcrypt.challenger.mdns` is `true` | On the KMS, in a Kubernetes Secret named by the node's `SealedVolume` | A network connection in the initramfs, so the node can reach the KMS |
+| 3 | TPM with PCR policy | The image uses [Trusted Boot](/docs/installation/trustedboot/) | Not stored. The disk key is sealed to the TPM, which only releases it for a boot that matches the signed policy. | systemd 252 or higher, and a TPM 2.0 device at `/dev/tpmrm0` |
+| 4 | Local TPM NV passphrase | Everything else | In the TPM's non-volatile memory | A TPM 2.0 device at `/dev/tpmrm0` |
+
+Because the KMS is tried before the TPM policy, a Trusted Boot node that has a challenger server set uses the KMS.
+
+### Relation to `systemd-cryptenroll`
+
+Kairos uses `systemd-cryptenroll`. On Trusted Boot it adds the TPM policy to the disk. Kairos then removes the password key slot, so the passphrase used during install cannot unlock the disk afterwards. At boot, `systemd-cryptsetup` unlocks the disk through the TPM.
+
+kcrypt adds two things that `systemd-cryptenroll` does not do:
+
+- It can fetch the passphrase from a KMS over the network. The disk then opens only while the KMS is reachable and still trusts that TPM. If someone takes the disk away, or you set `quarantined` on the node's `SealedVolume`, the disk stays locked even when the TPM goes with it.
+- It works on images without systemd. The local TPM NV method reads the passphrase from the TPM and opens the disk directly.
+
+If you only want one machine to unlock itself from its own TPM, Trusted Boot without a KMS is enough, and `systemd-cryptenroll` does the work.
 
 ## Offline mode
 
@@ -127,6 +156,46 @@ users:
 ```
 
 Note, we define a list of partition labels that we want to encrypt. In the example above we set `COS_PERSISTENT` to be encrypted, which in turns will encrypt all the user-data of the machine (this includes, for instance, Kubernetes pulled images, or any runtime persisting data on the machine).
+
+## Passphrase mode
+
+A machine without a TPM can still encrypt its partitions with a passphrase you choose. Nothing stores the passphrase: you type it on the console at every boot.
+
+Put the passphrase in a file on the machine that runs the installer, and point `kcrypt.passphrase_file` at it. Do not put the passphrase in the configuration itself, because the install configuration is saved to the unencrypted OEM partition (see [What is not encrypted](#what-is-not-encrypted)).
+
+```yaml
+#cloud-config
+
+install:
+  encrypted_partitions:
+  - COS_PERSISTENT
+
+kcrypt:
+  method: passphrase
+  passphrase_file: /tmp/disk-passphrase
+```
+
+Things to know:
+
+- The file is read once, when the partitions are encrypted. Delete it after the install.
+- The passphrase must be at least 8 characters long. A trailing newline in the file is ignored.
+- At boot the prompt waits until the right passphrase is typed. A wrong one asks again. If several partitions share the passphrase, it is asked for once.
+- A [reset](/docs/reference/reset) that has to encrypt a partition again needs `kcrypt.passphrase_file` too. Without a readable file the reset stops before it formats anything.
+
+## Passphrase fallback
+
+With the TPM or a KMS, a node that cannot get its key does not boot: for example after the TPM was cleared, or while the KMS is unreachable. `kcrypt.passphrase_fallback` adds a last chance. When the automatic unlock fails, Kairos asks on the console for a passphrase for each partition that is still locked, then fails the boot as before if nobody answers.
+
+```yaml
+#cloud-config
+
+kcrypt:
+  passphrase_fallback: true
+  # Seconds to wait for the passphrase before the boot fails. Defaults to 300.
+  passphrase_timeout: 300
+```
+
+The fallback only helps if the partition has a passphrase in one of its LUKS keyslots, next to the key Kairos manages. Kairos does not add one for you. A recovery key added with `systemd-cryptenroll --recovery-key` works too, and turns the prompt on by itself, with the default timeout, even when `passphrase_fallback` is not set. That matters on Trusted Boot, where the configuration lives on the encrypted OEM partition and cannot be read before the unlock.
 
 ## Online mode
 

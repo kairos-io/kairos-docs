@@ -44,13 +44,14 @@ Internal (all live in the [`kairos-io/kairos`](https://github.com/kairos-io/kair
 - [`kcrypt/discovery/`](https://github.com/kairos-io/kairos/tree/master/kcrypt/discovery) is the component responsible for encryption and decryption of data at rest.
 - [`kcrypt/challenger/`](https://github.com/kairos-io/kairos/tree/master/kcrypt/challenger) is the KMS side that pairs with the TPM chip to unlock LUKS partitions.
 - [`installer/`](https://github.com/kairos-io/kairos/tree/master/installer) is the interactive terminal-UI installer that `kairos-agent interactive-install` execs into on livecd boot.
+- [`provider/`](https://github.com/kairos-io/kairos/tree/master/provider) is the P2P provider. Standard images ship it at `/system/providers/agent-provider-kairos`, next to the `edgevpn` binary it uses; core images do not have it. Its commands (`get-kubeconfig`, `role`, `bridge` and the rest) run as `kairos provider <cmd>`.
+- [`sdk/`](https://github.com/kairos-io/kairos/tree/master/sdk) is the Kairos SDK the components above share. Other Go projects import it as `github.com/kairos-io/kairos/v4/sdk`.
 
 The runtime `kairos-agent`, `immucore` and `kcrypt-discovery-challenger` binaries are all served by one multi-call `kairos` executable that dispatches on `argv[0]`; the historical binary names are symlinks to it. The `kairos-installer` binary is separate (it runs as its own process, invoked by `kairos-agent interactive-install`, and lives at `/system/installer/kairos-installer` inside the image). See the [monorepo README](https://github.com/kairos-io/kairos#repository-layout) for the full layout.
 
 Optional/External:
 - [K3s](https://k3s.io) as a Kubernetes distribution
 - [edgevpn](https://mudler.github.io/edgevpn) (optional) as fabric for the distributed network, node coordination and bootstrap. Provides also embedded DNS capabilities for the cluster. Internally uses [libp2p](https://github.com/libp2p/go-libp2p) for the P2P mesh capabilities.
-- [nohang](https://github.com/hakavlad/nohang) A sophisticated low memory handler for Linux.
 - [entangle](https://github.com/kairos-io/entangle) a CRD to interconnect Kubernetes clusters
 - [entangle-proxy](https://github.com/kairos-io/entangle-proxy) a CRD to control interconnected clusters
 - [AuroraBoot](https://github.com/kairos-io/kairos/tree/master/auroraboot) is the Kairos Node bootstrapper. It also builds the bootable artifacts (ISO, raw disk, netboot) from container images, a job the archived `osbuilder` used to do.

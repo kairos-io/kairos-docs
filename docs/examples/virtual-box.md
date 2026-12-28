@@ -100,7 +100,10 @@ buildISO() {
     -v $OUTDIR/config/:/config \
     $AURORABOOT_IMAGE build-uki \
     --output-dir /result \
-    --keys /keys \
+    --public-keys /keys \
+    --tpm-pcr-private-key /keys/tpm2-pcr-private.pem \
+    --sb-key /keys/db.key \
+    --sb-cert /keys/db.pem \
     --output-type iso \
     --boot-branding "KairosAI" \
     --overlay-iso /config \

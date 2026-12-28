@@ -39,7 +39,7 @@ The UKI files are generated from container images as usual.
 
 ![Trusted boot](https://github.com/kairos-io/kairos-docs/assets/2420543/2f49d592-9ae3-43ee-b22b-0313be455bf7)
 
-The process to generate the installable medium is described in the [Trustedboot installation documentation](/docs/installation/trustedboot/). Internally we rely on the *osbuilder* tool to generate all the installation artifacts from a single container image.
+The process to generate the installable medium is described in the [Trustedboot installation documentation](/docs/installation/trustedboot/). The `auroraboot build-uki` command generates all the installation artifacts from a single container image.
 
 ### Booting process
 
@@ -50,7 +50,7 @@ The booting process of an installed system with Trusted Boot is different from a
 1. The Firmware loads the `systemd-boot` bootloader from the EFI partition
 2. `systemd-boot` loads the UKI file from the EFI partition (that can be either the Active system, the passive or recovery system)
 3. The EFI system starts. The kernel and the initrd are loaded from the UKI file, and the kernel is booted with the command line specified in the UKI file. 
-4. The initrd will decrypt the user-data and mount the portions of it in the root filesystem. This includes for instance any changes to `/etc` (like adding new users and passwords), `/usr/local`, and all the mount bindpoints specified in the configuration file (see [Bind mount documentation](/docs/advanced/customizing/#bind-mounts) ). There is no second stage loaded and no system pivoting, the system is booted directly from the UKI file.
+4. The initrd will decrypt the user-data and mount the portions of it in the root filesystem. This includes `/usr/local` and the persistent paths, like `/etc/ssh` or `/home`, plus any bind mounts you add in the configuration file (see [Bind mount documentation](/docs/advanced/customizing/#bind-mounts)). The rest of `/etc` is ephemeral, so users and passwords come from your cloud-config on every boot. There is no second stage loaded and no system pivoting, the system is booted directly from the UKI file.
 
 ### Booting system
 
@@ -58,12 +58,14 @@ The booting process of an installed system with Trusted Boot is different from a
 
 There is no difference with a layout of a standard Kairos system (as explained in the [Immutable OS](/docs/architecture/immutable/) page), however in this setup now the partitions containing data are always encrypted:
 
-- [List of persistent data path overlayed and encrypted](https://github.com/kairos-io/packages/blob/528682cddf7191fb52580e7c41a33e73c1ee0001/packages/static/kairos-overlay-files/files/system/oem/00_rootfs_uki.yaml#L18) (see also [the bind mount documentation](/docs/advanced/customizing/#bind-mounts) to customize it with your own paths).
+- [List of persistent data paths](https://github.com/kairos-io/kairos/blob/v4.7.0/kairos-init/pkg/bundled/cloudconfigs/00_rootfs.yaml#L26), bind mounted from the encrypted persistent partition (see also [the bind mount documentation](/docs/advanced/customizing/#bind-mounts) to customize it with your own paths).
 - `/oem` encrypted
 - `/usr/local` encrypted
 - `/etc` ephemeral
 - `/usr` read only
 - `/` immutable
+
+By default a Trusted Boot install encrypts the `COS_OEM` and `COS_PERSISTENT` partitions. To pick other partitions, list them under `install.encrypted_partitions` in your cloud-config.
 
 ### User data encryption and key generation 
 
@@ -72,7 +74,7 @@ It is required in order to generate USI images to have a set of keys and certifi
 ![bootingkeys](https://github.com/kairos-io/kairos-docs/assets/2420543/725745a0-0ea6-4330-bea3-e6483f53cc3f)
 
 
-The keys are used to sign the UKI file, and to generate a PCR policy keypair required later on by the system in order to decrypt the encrypted partitions. The keys and certificates are generated with the `auroraboot` tool, that is available in the `auroraboot` container image.
+The keys are used to sign the UKI file, and to generate a PCR policy keypair required later on by the system in order to decrypt the encrypted partitions. The keys and certificates are generated with the `auroraboot genkey` command, that is available in the `auroraboot` container image (see [Key generation](/docs/installation/trustedboot/#key-generation)).
 
 ### Expanding the system with system extensions
 
@@ -86,7 +88,7 @@ See the [Trusted Boot - Boot Assessment](/docs/examples/boot_assessment_trusted_
 
 #### Booting command lines
 
-UKI file's signatures are including also the kernel command line, so any change to the kernel command line will require a new UKI file to be generated and the installer image to be rebuilt. This implies that you cannot change the booting options once the system is installed (and the system won't be able to access the encrypted data)
+UKI file's signatures are including also the kernel command line, so any change to the kernel command line will require a new UKI file to be generated and the installer image to be rebuilt. This implies that you cannot change the booting options once the system is installed (and the system won't be able to access the encrypted data). Set any extra options when you build the image, with the `--extend-cmdline`, `--extra-cmdline` or `--single-efi-cmdline` flags of `auroraboot build-uki` (see [Additional efi entries](/docs/installation/trustedboot/#additional-efi-entries)).
 
 
 ### References

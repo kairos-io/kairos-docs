@@ -115,11 +115,13 @@ spec:
 
       # Custom pre-upgrade commands
       echo "Running pre-upgrade tasks..."
-      sed -i 's/something/to/g' /host/oem/99_custom.yaml
+      sed -i 's/something/to/g' /host/oem/90_custom.yaml
 
       # Run the upgrade
       mount --rbind /host/dev /dev
       mount --rbind /host/run /run
+      mkdir -p /oem
+      mount --rbind /host/oem /oem
       kairos-agent upgrade --source dir:/
 
       # Custom post-upgrade commands
@@ -151,6 +153,8 @@ spec:
   stopOnFailure: true
 ```
 
+The `/oem` mount matters because `kairos-agent upgrade` writes the next boot entry to `/oem/grubenv`. Without the host's OEM partition mounted, that write stays inside the container, the node keeps booting its previous entry, and the job log still reports success. A node that fell back to the passive slot after a failed upgrade shows this most clearly. `NodeOpUpgrade` adds these mounts to its generated script, so only a custom `NodeOp` has to include them. The image does not ship an `/oem` directory, so the script creates it first.
+
 ## Upgrade from c3os to Kairos
 
 If you already have a `c3os` deployment, upgrading to Kairos requires changing every instance of `c3os` to `kairos` in the configuration file. This can be done using a custom `NodeOp` resource:
@@ -178,10 +182,12 @@ spec:
     - |
       set -e
       # Replace c3os with kairos in configuration
-      sed -i 's/c3os/kairos/g' /host/oem/99_custom.yaml
+      sed -i 's/c3os/kairos/g' /host/oem/90_custom.yaml
       # Run the upgrade
       mount --rbind /host/dev /dev
       mount --rbind /host/run /run
+      mkdir -p /oem
+      mount --rbind /host/oem /oem
       kairos-agent upgrade --source dir:/
 
   # Path where the node's root filesystem will be mounted

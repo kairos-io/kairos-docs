@@ -48,45 +48,36 @@ To inspect an image and run it locally, you can use a container engine like Dock
 docker pull {{< OCI variant="core"  >}}
 ```
 
-We can run it locally with docker as a container to inspect it, as it is runnable:
+We can run it locally with docker as a container to inspect it, as it is runnable. The Kairos details of the image are in `/etc/kairos-release`; `/etc/os-release` is left as the base distribution wrote it:
 
 ```bash
 $ docker run -ti --rm {{< OCI variant="core"  >}}
-$ cat /etc/os-release
+$ cat /etc/kairos-release
 ...
-KAIROS_NAME="kairos-core-{{< FlavorCode  >}}"
-KAIROS_VERSION="{{< KairosVersion  >}}"
-KAIROS_ID="kairos"
-KAIROS_ID_LIKE="kairos-core-{{< FlavorCode  >}}"
-KAIROS_VERSION_ID="{{< KairosVersion  >}}"
-KAIROS_PRETTY_NAME="kairos-core-{{< FlavorCode  >}} {{< KairosVersion  >}}"
 KAIROS_BUG_REPORT_URL="https://github.com/kairos-io/kairos/issues"
-KAIROS_HOME_URL="https://github.com/kairos-io/kairos"
-KAIROS_IMAGE_REPO="{{< OCI variant="core"  >}}"
-KAIROS_IMAGE_LABEL="latest"
-KAIROS_GITHUB_REPO="kairos-io/kairos"
-KAIROS_VARIANT="core"
 KAIROS_FLAVOR="{{< FlavorCode  >}}"
+KAIROS_FLAVOR_RELEASE="{{< FlavorReleaseCode  >}}"
+KAIROS_HOME_URL="https://github.com/kairos-io/kairos"
+KAIROS_ID="kairos"
+KAIROS_ID_LIKE="kairos-core-{{< FlavorCode  >}}-{{< FlavorReleaseCode  >}}"
+KAIROS_NAME="kairos-core-{{< FlavorCode  >}}-{{< FlavorReleaseCode  >}}"
+KAIROS_RELEASE="{{< KairosVersion  >}}"
+KAIROS_VARIANT="core"
+KAIROS_VERSION="{{< KairosVersion  >}}"
 ```
 
 And check out things like what's the kernel inside:
 
 ```bash
 $ ls -liah /boot/
-total 102M
-6692018 drwxr-xr-x 2 root root 4.0K Apr 16  2020 .
-6817515 drwxr-xr-x 1 root root 4.0K Oct 10 16:11 ..
-6692019 -rw-r--r-- 1 root root   65 Apr 16  2020 .vmlinuz-5.14.21-150400.24.21-default.hmac
-6692020 -rw-r--r-- 1 root root 4.9M Apr 16  2020 System.map-5.14.21-150400.24.21-default
-6692021 -rw-r--r-- 1 root root 1.7K Apr 16  2020 boot.readme
-6692022 -rw-r--r-- 1 root root 245K Apr 16  2020 config-5.14.21-150400.24.21-default
-6692023 lrwxrwxrwx 1 root root   35 Apr 16  2020 initrd -> initrd-5.14.21-150400.24.21-default
-6692024 -rw------- 1 root root  69M Apr 16  2020 initrd-5.14.21-150400.24.21-default
-6692025 -rw-r--r-- 1 root root 443K Apr 16  2020 symvers-5.14.21-150400.24.21-default.gz
-6692026 -rw-r--r-- 1 root root  484 Apr 16  2020 sysctl.conf-5.14.21-150400.24.21-default
-6692027 -rw-r--r-- 1 root root  17M Apr 16  2020 vmlinux-5.14.21-150400.24.21-default.gz
-6692028 lrwxrwxrwx 1 root root   36 Apr 16  2020 vmlinuz -> vmlinuz-5.14.21-150400.24.21-default
-6692029 -rw-r--r-- 1 root root  11M Apr 16  2020 vmlinuz-5.14.21-150400.24.21-default
+total 73M
+196227773 drwxr-xr-x 1 root root 4.0K Dec 14 12:10 .
+197402726 drwxr-xr-x 1 root root 4.0K Dec 28 08:35 ..
+196227774 -rw------- 1 root root  55M Dec 14 12:10 initrd
+196216206 -rw-r--r-- 1 root root   13 Oct 22 12:41 kernel-release
+196216231 -rw-r--r-- 1 root root    6 Oct 22 12:41 kernel-version
+196227779 lrwxrwxrwx 1 root root   26 Dec 14 12:10 vmlinuz -> /boot/vmlinuz-7.3.0-hadron
+196216289 -rw-r--r-- 1 root root  18M Oct 22 12:41 vmlinuz-7.3.0-hadron
 ```
 
 The CI process generates bootable medium by the container images, and similarly, we can modify this image to introduce our changes and remaster an ISO as described in [Automated installation](/docs/installation/automated), but that can be resumed in the following steps:
@@ -100,7 +91,7 @@ $ docker run -ti --name custom-container {{< OCI variant="core"  >}}
 $ docker commit custom-container custom-image
  > sha256:37176f104a870480f9c3c318ab51f6c456571b6612b6a47b96af71b95a0a27c7
 # Builds an ISO from it
-$ docker run -v $PWD:/cOS -v /var/run/docker.sock:/var/run/docker.sock -i --rm quay.io/kairos/auroraboot:{{< AuroraBootVersion  >}} --debug build-iso --name "custom-iso" --date=false --output /cOS/ custom-image
+$ docker run -v $PWD:/cOS -v /var/run/docker.sock:/var/run/docker.sock -i --rm quay.io/kairos/auroraboot:{{< AuroraBootVersion  >}} --debug build-iso --override-name "custom-iso" --date=false --output /cOS/ custom-image
  > ...
  > ...
  > xorriso : UPDATE : Writing:     147456s   84.0%   fifo 100%  buf  50%   60.5xD

@@ -18,8 +18,8 @@ without needing a build environment yourself.
 
 :::info Browse available layers
 The full list of layers, tags and pinned digests is available on the project's
-[GitHub Pages site](https://kairos-io.github.io/hadron-layers/) (raw data at
-[`releases.json`](https://kairos-io.github.io/hadron-layers/releases.json)).
+[layers site](https://hadron-linux.io/layers/) (raw data at
+[`releases.json`](https://hadron-linux.io/layers/releases.json)).
 :::
 
 ## What gets published
@@ -71,7 +71,7 @@ page and the [Kairos Factory documentation](/docs/reference/kairos-factory/) for
 Tips:
 
 - Pin to a specific tag rather than `:latest` for reproducible builds. Every tag also has an
-  immutable digest listed on the [releases page](https://kairos-io.github.io/hadron-layers/).
+  immutable digest listed on the [releases page](https://hadron-linux.io/layers/).
 - Only add the layers you actually need — each `COPY --from` grows the final image.
 
 :::warning Layers are not sysext-ready
