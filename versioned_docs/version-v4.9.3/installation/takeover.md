@@ -1,7 +1,7 @@
 ---
 title: "Takeover"
 sidebar_label: "Takeover"
-description: Learn how to enable Trusted Boot support in Kairos, which combines FDE, Secure Boot, and Measured Boot to protect your system from tampering and cold attacks.
+description: Install Kairos over an existing system from a rescue environment with kairos-agent manual-install
 sidebar_position: 7
 date: 2022-11-13
 ---
