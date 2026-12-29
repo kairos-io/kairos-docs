@@ -19,16 +19,6 @@ Commands in this page are written for Hadron, but if adapted they should work on
 - A Google Cloud account with permissions to create VMs.
 - A Google Cloud compatible image of Kairos. You can use the public image provided by Kairos (see below) or [build your own image](/docs/reference/auroraboot/) and upload it to your google project ([check how the Kairos CI does it](https://github.com/kairos-io/kairos/blob/48d5c2bc8fc5555263f799db8a3388d7d46cd559/.github/workflows/upload-cloud-images.yaml#L36-L89)).
 
-## Deploy a VM
-
-Unfortunately Google Cloud [doesn't allow users to search among public images in different projects](https://cloud.google.com/compute/docs/images/managing-access-custom-images#share-images-publicly). One has to know the exact project and name of the image they intend to use, even if its publicly accessible to [all authenticated users](https://cloud.google.com/compute/docs/images/managing-access-custom-images#limitations). Using the public image seems to only be possible through the command line because of the above.
-
-1. Make sure you are authenticated with the cli: `gcloud auth login`
-1. Create a VM using the latest Kairos image:
-
-:::warning Note
-As described below, it is possible to reset to any desired image on first boot. That's the reason only one Kairos image is published in Google Cloud (Hadron, core, amd64, generic). This allows us to save costs and time by not pushing unnecessary artifacts.
-:::
 ## Verify the Image
 
 To ensure you're using a genuine Kairos image in Google Cloud, make sure the image you are going to use is in the Kairos team's Google Cloud project (`palette-kairos`).
@@ -41,9 +31,13 @@ gcloud compute images describe <IMAGE_NAME> --project palette-kairos --format="t
 
 Replace `<IMAGE_NAME>` with the name of the image. The output will show you the name, description, and status of the image. If the image doesn't belong to the Kairos project, no image will be found.
 
-:::warning Note
-As described below, it is possible to reset to any desired image on first boot. That's the reason only one Kairos image is published in Google Cloud (Hadron, core, amd64, generic). This allows us to save costs and time by not pushing unnecessary artifacts.
-:::
+## Deploy a VM
+
+Unfortunately Google Cloud [doesn't allow users to search among public images in different projects](https://cloud.google.com/compute/docs/images/managing-access-custom-images#share-images-publicly). One has to know the exact project and name of the image they intend to use, even if its publicly accessible to [all authenticated users](https://cloud.google.com/compute/docs/images/managing-access-custom-images#limitations). Using the public image seems to only be possible through the command line because of the above.
+
+1. Make sure you are authenticated with the cli: `gcloud auth login`
+1. Create a VM using the latest Kairos image:
+
 ```bash
 gcloud --project  <your_project_here> compute instances create kairos-vm-test \
   --image=projects/palette-kairos/global/images/{{< GoogleImage >}} \
@@ -52,6 +46,10 @@ gcloud --project  <your_project_here> compute instances create kairos-vm-test \
   --metadata-from-file=user-data=<path_to_your_cloud_config> \
   --boot-disk-size=40G
 ```
+
+:::warning Note
+As described below, it is possible to reset to any desired image on first boot. That's the reason only one Kairos image is published in Google Cloud (Hadron, core, amd64, generic). This allows us to save costs and time by not pushing unnecessary artifacts.
+:::
 
 Connect to the instance:
 
