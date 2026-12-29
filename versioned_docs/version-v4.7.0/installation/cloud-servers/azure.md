@@ -52,7 +52,7 @@ reset:
     source: "oci:quay.io/kairos/opensuse:leap-15.6-standard-amd64-generic-{{< KairosVersion  >}}-{{< K3sVersionOCI  >}}"
 ```
 
-Make sure you also
+Make sure the configuration also creates a user with a password or an SSH key, so you can log in to the VM later (check the [Quick Start](/quickstart/) page for some examples).
 
 When you are satisfied with the configuration, click on "Review + create" and then "Create".
 
