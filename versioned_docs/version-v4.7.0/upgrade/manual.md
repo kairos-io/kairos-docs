@@ -15,18 +15,30 @@ Looking to upgrade from a private registry OCI image? Check the [Private registr
 :::
 ## Listing available versions
 
-Using the agent, you can list all the available versions to upgrade to.
+Using the agent, you can list the newer releases you can upgrade to:
 
 ```bash
 $ sudo kairos-agent upgrade list-releases
-v0.57.0
-v0.57.0-rc2
-v0.57.0-rc1
-v0.57.0-alpha2
-v0.57.0-alpha1
+Using registry: quay.io/kairos
+Current image:
+quay.io/kairos/hadron:v0.6.3-core-amd64-generic-v4.9.0
+
+Available releases with higher version:
+quay.io/kairos/hadron:v0.6.3-core-amd64-generic-v4.9.3
+quay.io/kairos/hadron:v0.6.3-core-amd64-generic-v4.9.1
 ```
 
+Each line is a full image reference, so you can pass it to `--source oci:` as it is.
+
+By default the list leaves out pre-releases, and releases built with an older Kubernetes version, since Kubernetes does not support downgrades. These flags change what is listed and how:
+
+- `--pre` also lists pre-releases (rc, beta, alpha).
+- `--all` lists every other release, older ones included.
+- `--output json` or `--output yaml` prints the list as a JSON or YAML document, for scripts.
+
 Use the `--registry` flag to specify a custom registry to retrieve the versions from, otherwise it will default to quay.io/kairos.
+
+On [trusted boot](/docs/upgrade/trustedboot) installations the command lists no releases, because an upgrade needs a new image built and signed with your keys.
 
 ## Upgrading the active system
 
