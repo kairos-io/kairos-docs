@@ -89,6 +89,34 @@ kairos@node2:~> figlet kairos rocks!
 |_|\_\__,_|_|_|  \___/|___/ |_|  \___/ \___|_|\_\___(_)
 ```
 
+## Customizing a Hadron image
+
+The generic and Raspberry Pi images published with each release are based on Hadron, which has no package manager, so `zypper in` or `apt install` do not work there. Add software by copying it into the image instead, for example a static binary from another image. Here's an example which adds `jq`:
+
+```dockerfile
+FROM {{< OCI variant="standard" >}}
+
+COPY --from=ghcr.io/jqlang/jq:1.8.1 /jq /usr/bin/jq
+```
+
+Build, push and upgrade the same way as above:
+
+```bash
+docker build -t docker.io/<your-org>/myos:0.1 .
+docker push docker.io/<your-org>/myos:0.1
+sudo kairos-agent upgrade --source oci:docker.io/<your-org>/myos:0.1
+sudo reboot
+```
+
+After the reboot, `jq` is available:
+
+```
+kairos@node:~$ jq --version
+jq-1.8.1
+```
+
+To install packages with a distribution's package manager (`apt`, `dnf`, `zypper`), start from that distribution and turn it into a Kairos image with `kairos-init`, as shown in [Creating Custom Cloud Images](/docs/advanced/creating_custom_cloud_images/).
+
 ## Customizing the Kernel
 
 Kairos allows you to customize the kernel and initrd as part of your container-based operating system. If you are using a glibc-based distribution, such as OpenSUSE or Ubuntu, you can use the distribution's package manager to replace the kernel with the one you want, and then rebuild the initramfs with `dracut`.
