@@ -97,16 +97,17 @@ On a native ARM host you can drop `--platform` and use plain `docker build`.
 
 For any of the Jetson models, `kairos-init`:
 
-- Adds the appropriate NVIDIA L4T apt repos
-  (`https://repo.download.nvidia.com/jetson/common r<L4T>` and the board-specific
-  `t234` / `t264` repo).
+- Adds the NVIDIA L4T apt repos: `https://repo.download.nvidia.com/jetson/common r<L4T>`
+  and the board repo, `t234` for AGX Orin and Orin NX, `som` for Thor.
+- Turns off the L4T boot firmware update that the packages would run during install
+  (`/opt/nvidia/l4t-packages/.nv-l4t-disable-boot-fw-update-in-preinstall`).
 - Installs the `nvidia-l4t-*` package set (kernel, bootloader, firmware, CUDA runtime,
   multimedia, tools, etc.) matching the L4T family.
 - Wires up the Tegra kernel and initrd so `/boot/vmlinuz` and `/boot/initrd` point at the
   Tegra artifacts, not the generic Ubuntu ones.
 - Applies the [`12_nvidia.yaml`](https://github.com/kairos-io/kairos/blob/master/kairos-init/pkg/bundled/cloudconfigs/12_nvidia.yaml)
-  cloud-config (disables `nv-l4t-boot-fw-update-in-preinstall`, sets up the Tegra rootfs prep,
-  etc.).
+  cloud-config. On a Jetson it sets the install, upgrade and reset system sizes and a 128 MiB EFI
+  partition.
 - Enables the required systemd services for the board.
 
 For Thor, the model also keeps QSPI boot firmware aligned with the image's L4T release:
