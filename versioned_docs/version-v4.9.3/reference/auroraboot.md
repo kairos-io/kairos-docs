@@ -273,7 +273,10 @@ ls
 
 Build the ISO:
 ```bash
-docker run -v "$PWD"/build:/tmp/auroraboot -v /var/run/docker.sock:/var/run/docker.sock --rm -ti quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
+docker run -v "$PWD"/cloud-config.yaml:/cloud-config.yaml \
+                    -v "$PWD"/build:/tmp/auroraboot \
+                    -v /var/run/docker.sock:/var/run/docker.sock \
+                    --rm -ti quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
                     --set "artifact_version={{< KairosVersion  >}}-k3s{{< K3sVersion  >}}" \
                     --set "release_version={{< KairosVersion  >}}" \
                     --set "flavor={{< FlavorCode  >}}" \
