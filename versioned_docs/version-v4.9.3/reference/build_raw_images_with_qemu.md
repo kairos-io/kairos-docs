@@ -2,7 +2,7 @@
 title: "Build Raw images with QEMU"
 sidebar_label: "Build Raw images with QEMU"
 sidebar_position: 5
-description: This article shows how to bring your own image with Kairos, and build a Kairos derivative from scratch using base container images from popular distributions such as Ubuntu, Fedora, openSUSE, etc.
+description: Build raw disk images that run a full Kairos installation, using QEMU, a Kairos ISO and a cloud-config.
 ---
 
 This page provides a reference guide on how to build raw images for Kairos using QEMU. It covers the process of using a default cloud configuration and a script to generate bootable images. The cloud configuration can be customized to suit different use cases. This mechanism can be used to create golden images, or simply be an alternative to use tools like Packer. 
@@ -21,7 +21,8 @@ For more information about AuroraBoot, see the [AuroraBoot Reference](/docs/refe
 
 The following tools are required in the system:
 
-- `qemu`
+- `qemu`, with KVM available (the script runs QEMU with `-enable-kvm`)
+- `mkisofs`, to build the cloud-config ISO
 - A Kairos ISO (or a custom built one)
 
 ## Default Cloud Configuration
@@ -83,19 +84,19 @@ Use the following Bash script to generate raw bootable images using QEMU. This s
 #!/bin/bash
 # Generates raw bootable images with qemu
 set -ex
-CLOUD_INIT=${1:-cloud-config.yaml}
+CLOUD_INIT=$(realpath "${1:-cloud-config.yaml}")
 QEMU=${QEMU:-qemu-system-x86_64}
-ISO=${2:-iso.iso}
+ISO=$(realpath "${2:-iso.iso}")
 
 mkdir -p build
 pushd build
 touch meta-data
-cp -rfv $CLOUD_INIT user-data
+cp -rfv "$CLOUD_INIT" user-data
 
 mkisofs -output ci.iso -volid cidata -joliet -rock user-data meta-data
 truncate -s "+$((20000*1024*1024))" disk.raw
 
-${QEMU} -m 8096 -smp cores=2 \
+${QEMU} -m 8192 -smp cores=2 \
         -nographic -cpu host \
         -serial mon:stdio \
         -rtc base=utc,clock=rt \
@@ -103,19 +104,19 @@ ${QEMU} -m 8096 -smp cores=2 \
         -device virtio-serial \
         -device virtserialport,chardev=qga0,name=org.qemu.guest_agent.0 \
         -drive if=virtio,media=disk,file=disk.raw \
-        -drive format=raw,media=cdrom,readonly=on,file=$ISO \
+        -drive format=raw,media=cdrom,readonly=on,file="$ISO" \
         -drive format=raw,media=cdrom,readonly=on,file=ci.iso \
         -boot d \
         -enable-kvm
 ```
 
 ### Script Breakdown
-1. **Cloud-init Setup**: Copies the cloud-init configuration to the build directory.
+1. **Cloud-init Setup**: Copies the cloud-init configuration to the build directory. The cloud-config and ISO paths are resolved first, so relative paths work.
 2. **Metadata**: Creates an empty `meta-data` file as required by cloud-init.
 3. **ISO Creation**: Creates a cloud-init ISO image (`ci.iso`) with `mkisofs`.
 4. **Disk Image**: Generates a raw disk image (`disk.raw`) with a size of 20 GB.
 5. **QEMU Command**: Uses QEMU to boot the Kairos installer with:
-   - 8 GB memory (`-m 8096`)
+   - 8 GB memory (`-m 8192`)
    - 2 CPU cores (`-smp cores=2`)
    - KVM acceleration (`-enable-kvm`)
    - Attaching the raw disk and ISO images as drives.
