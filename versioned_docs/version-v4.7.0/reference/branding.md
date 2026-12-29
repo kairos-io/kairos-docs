@@ -89,6 +89,8 @@ These branding files should be included in your Kairos image build process or de
 
 Kairos draws an animated logo on `/dev/tty1` for the length of the boot. The animation covers two halves of the boot with the same artwork: the initramfs, from the moment udev creates the console until the switch to the root filesystem, and the booted system, from that switch until the login prompt.
 
+Recovery, the automatic state reset and the live installer media boot without the splash. On Trusted Boot only the booted-system half runs: a UKI has no dracut-built initramfs, so the animation starts at the switch to the root filesystem.
+
 The splash never fails a boot. A console it cannot draw on, for example a serial-only console or a kernel built without `CONFIG_VT`, prints one identifying line and the boot continues. Press `Escape` during the initramfs half to switch to the kernel log and press it again to go back.
 
 ### Turning the Splash Off
@@ -97,7 +99,7 @@ The splash is on when the `splash` token is on the kernel command line, which Ka
 
 To turn it off for one boot, add `kairos.splash=0` at the boot menu. The values `off`, `false` and `no` also work.
 
-To turn it off for every boot, remove the `splash` token from the kernel command line of your GRUB entries. Both splash units are gated on that token, so no unit file needs an edit.
+To turn it off for every boot, remove the `splash` token from the kernel command line of your GRUB entries. Both splash units are gated on that token, so no unit file needs an edit. On Trusted Boot this does not apply: AuroraBoot builds the `splash` token into the signed UKI command line.
 
 ### Customizing the Artwork
 
