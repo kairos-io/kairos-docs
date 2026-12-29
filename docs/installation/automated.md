@@ -53,7 +53,7 @@ p2p:
 ```
 
 The token `p2p.network_token` is a base64 encoded string which
-contains an [`edgevpn` token](https://github.com/mudler/edgevpn/blob/master/docs/content/en/docs/Concepts/Token/_index.md). For more information, [check out the architecture section](/docs/architecture/network).
+contains an [`edgevpn` token](https://mudler.github.io/edgevpn/docs/reference/network-config/). For more information, [check out the architecture section](/docs/architecture/network).
 
 Save this file as `cloud-config.yaml`, then create an ISO with the following steps:
 
