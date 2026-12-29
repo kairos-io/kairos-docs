@@ -10,10 +10,6 @@ This page answers "what does this base give me" at a glance: pick a base distrib
 
 The rows are the bases Kairos builds and tests in CI on master, plus openSUSE Leap 15.5 and 15.6, which CI no longer builds. Kubernetes (k3s and k0s, through `provider-kairos`) does not depend on the base, see [Choosing a Kubernetes distribution](../examples/choosing-kubernetes-distribution.md).
 
-:::note Release status
-CIS L1 hardening and SELinux are on kairos master and ship with the next kairos release after v4.3.0. Images built with v4.3.0 have neither.
-:::
-
 ## By base distribution
 
 | Base | [Trusted Boot (UKI)](../installation/trustedboot.mdx) | [SELinux](../security/selinux.md) | [CIS L1](../security/cis.md) | [FIPS](../examples/fips.md) | [System extensions](../advanced/sys-extensions.md) |
