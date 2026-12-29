@@ -20,7 +20,7 @@ AGX Orin / Orin NX.
 
 :::warning Minimum versions
 - `kairos-init` with Thor support requires `v0.9.0` or newer.
-- `AuroraBootISO` with Thor support requires ` v0.20.0` or newer.
+- `AuroraBootISO` with Thor support requires `v0.20.0` or newer.
 :::
 
 ## Build the base image
@@ -58,7 +58,7 @@ RUN --mount=type=bind,from=quay.io/kairos/kairos-init:{{< KairosInitVersion >}},
 <TabItem value="ubuntu" label="Ubuntu 24.04">
 
 
-No extra base-image build or changes are required. Use the upstream Ubuntu 24.04 Thor image directly; `init` handles the Thor setup path and will deply the upstream NVIDIA L4T packages directly in the image.
+No extra base-image build or changes are required. Start from the plain upstream `ubuntu:24.04` image; `kairos-init` handles the Thor setup and installs the upstream NVIDIA L4T packages in the image.
 
 
 ## Kairosify the image
