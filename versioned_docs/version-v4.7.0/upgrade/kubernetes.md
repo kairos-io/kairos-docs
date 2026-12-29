@@ -120,7 +120,9 @@ spec:
       # Run the upgrade
       mount --rbind /host/dev /dev
       mount --rbind /host/run /run
-      kairos-agent upgrade --source dir:/
+      UPGRADE_ROOTFS=$(mktemp -d)
+      mount --bind / "${UPGRADE_ROOTFS}"
+      kairos-agent upgrade --source "dir:${UPGRADE_ROOTFS}"
 
       # Custom post-upgrade commands
       echo "Running post-upgrade tasks..."
@@ -150,6 +152,8 @@ spec:
   # Whether to stop creating new jobs when a job fails
   stopOnFailure: true
 ```
+
+The upgrade copies its source into the new system. Kubernetes mounts the pod's own `/etc/resolv.conf`, `/etc/hosts` and `/etc/hostname` over the image's files, so with `--source dir:/` the pod's cluster DNS settings end up on the node, and after the reboot the host resolves names through cluster DNS. A plain bind mount of `/` shows the image's own files without those mounts, so the script upgrades from that instead. `NodeOpUpgrade` does the same in its generated script.
 
 ## Upgrade from c3os to Kairos
 
@@ -182,7 +186,9 @@ spec:
       # Run the upgrade
       mount --rbind /host/dev /dev
       mount --rbind /host/run /run
-      kairos-agent upgrade --source dir:/
+      UPGRADE_ROOTFS=$(mktemp -d)
+      mount --bind / "${UPGRADE_ROOTFS}"
+      kairos-agent upgrade --source "dir:${UPGRADE_ROOTFS}"
 
   # Path where the node's root filesystem will be mounted
   hostMountPath: /host

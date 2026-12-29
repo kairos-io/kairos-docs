@@ -122,7 +122,9 @@ spec:
       mount --rbind /host/run /run
       mkdir -p /oem
       mount --rbind /host/oem /oem
-      kairos-agent upgrade --source dir:/
+      UPGRADE_ROOTFS=$(mktemp -d)
+      mount --bind / "${UPGRADE_ROOTFS}"
+      kairos-agent upgrade --source "dir:${UPGRADE_ROOTFS}"
 
       # Custom post-upgrade commands
       echo "Running post-upgrade tasks..."
@@ -154,6 +156,8 @@ spec:
 ```
 
 The `/oem` mount matters because `kairos-agent upgrade` writes the next boot entry to `/oem/grubenv`. Without the host's OEM partition mounted, that write stays inside the container, the node keeps booting its previous entry, and the job log still reports success. A node that fell back to the passive slot after a failed upgrade shows this most clearly. `NodeOpUpgrade` adds these mounts to its generated script, so only a custom `NodeOp` has to include them. The image does not ship an `/oem` directory, so the script creates it first.
+
+The upgrade copies its source into the new system. Kubernetes mounts the pod's own `/etc/resolv.conf`, `/etc/hosts` and `/etc/hostname` over the image's files, so with `--source dir:/` the pod's cluster DNS settings end up on the node, and after the reboot the host resolves names through cluster DNS. A plain bind mount of `/` shows the image's own files without those mounts, so the script upgrades from that instead. `NodeOpUpgrade` does the same in its generated script.
 
 ## Upgrade from c3os to Kairos
 
@@ -188,7 +192,9 @@ spec:
       mount --rbind /host/run /run
       mkdir -p /oem
       mount --rbind /host/oem /oem
-      kairos-agent upgrade --source dir:/
+      UPGRADE_ROOTFS=$(mktemp -d)
+      mount --bind / "${UPGRADE_ROOTFS}"
+      kairos-agent upgrade --source "dir:${UPGRADE_ROOTFS}"
 
   # Path where the node's root filesystem will be mounted
   hostMountPath: /host
