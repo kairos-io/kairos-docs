@@ -11,43 +11,12 @@ The system-upgrade-controller approach is deprecated. We recommend using the [Ka
 :::
 To upgrade Kairos with Kubernetes using the legacy approach, it is necessary to have [system-upgrade-controller](https://github.com/rancher/system-upgrade-controller) deployed on the target cluster.
 
-[The upstream documentation](https://github.com/rancher/system-upgrade-controller#deploying) on how to install the system-upgrade-controller, is this command:
+[The upstream documentation](https://github.com/rancher/system-upgrade-controller#deploying) installs it with `kubectl apply -k github.com/rancher/system-upgrade-controller`. That command needs `git` to clone the repository, and Kairos images don't include `git`.
 
-```
-kubectl apply -k github.com/rancher/system-upgrade-controller
-```
+Each system-upgrade-controller release also ships a manifest that needs only `kubectl`, so you can apply it from the Kairos node itself:
 
-This command requires the `git` command to be available in order to clone the remote repository. Kairos images, generally, don't include git. You will need to run this command from a machine which has `git` available and access to the cluster with a valid KUBECONFIG file.
-
-Alternatively, from withing the Kairos node, you can deploy the following `Job` which will clone the system-upgrade controller repository to the `/home/kairos` directory:
-
-```
-apiVersion: batch/v1
-kind: Job
-metadata:
-  name: git
-spec:
-  template:
-    spec:
-      restartPolicy: Never
-      containers:
-        - name: git
-          image: alpine/git
-          command: ["git", "clone", "--branch", "v0.14.1", "https://github.com/rancher/system-upgrade-controller", "/homedir/system-upgrade-controller"]
-          volumeMounts:
-            - name: homedir
-              mountPath: /homedir
-      volumes:
-        - name: homedir
-          hostPath:
-            path: /home/kairos
-            type: Directory
+```bash
+kubectl apply -f https://github.com/rancher/system-upgrade-controller/releases/download/v0.21.1/system-upgrade-controller.yaml
 ```
 
-(make sure you checkout the desired branch/release)
-
-Then, from the `/home/kairos` directory, you can run this command to deploy the system-upgrade-controller:
-
-```
-kubectl apply -k system-upgrade-controller
-```
+Change `v0.21.1` to the [release](https://github.com/rancher/system-upgrade-controller/releases) you want.
