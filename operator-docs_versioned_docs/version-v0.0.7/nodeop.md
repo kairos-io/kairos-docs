@@ -78,19 +78,19 @@ spec:
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `nodeSelector` | `LabelSelector` | (none) | Standard Kubernetes label selector to target specific nodes |
-| `image` | `string` | (required) | Container image to run on each node |
+| `image` | `string` | `busybox:latest` | Container image to run on each node |
 | `imagePullSecrets` | `[]LocalObjectReference` | (none) | Secrets for pulling from private registries ([details](../private-registries/)) |
 | `command` | `[]string` | (required) | Command to execute in the container |
 | `hostMountPath` | `string` | `/host` | Path where the node's root filesystem is mounted |
 | `cordon` | `bool` | `false` | Whether to cordon the node before running the operation |
-| `drainOptions.enabled` | `bool` | `false` | Enable draining pods before the operation |
+| `drainOptions.enabled` | `bool` | `false` | Enable draining pods before the operation. Only takes effect when `cordon` is true |
 | `drainOptions.force` | `bool` | `false` | Force eviction of pods without a controller |
-| `drainOptions.gracePeriodSeconds` | `int` | `30` | Grace period for pod termination |
+| `drainOptions.gracePeriodSeconds` | `int` | (the Pod's own) | Grace period for pod termination. When unset, each Pod's own grace period is used |
 | `drainOptions.ignoreDaemonSets` | `bool` | `true` | Ignore DaemonSet pods when draining |
 | `drainOptions.deleteEmptyDirData` | `bool` | `false` | Delete data in emptyDir volumes |
 | `drainOptions.timeoutSeconds` | `int` | `300` | Timeout for the drain operation |
 | `rebootOnSuccess` | `bool` | `false` | Whether to reboot the node after successful operation |
-| `backoffLimit` | `int` | `3` | Number of retries before marking the job failed |
+| `backoffLimit` | `int` | `6` | Number of retries before marking the job failed |
 | `concurrency` | `int` | `0` | Max nodes running the operation simultaneously (0 = all at once) |
 | `stopOnFailure` | `bool` | `false` | Stop creating new jobs when a job fails |
 
