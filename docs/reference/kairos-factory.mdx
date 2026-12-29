@@ -527,6 +527,39 @@ This input affects only the pulling of images while building the artifacts; ther
 Disabling TLS verification removes protection against man-in-the-middle attacks. Use it only in controlled environments, not against public registries.
 :::
 
+### System extensions from an earlier job
+
+The `sysext_artifact` input puts system extensions that an earlier job of the same workflow run built onto the ISO. It takes the name of a workflow artifact. The build job downloads that artifact, and every `*.sysext.raw` file at the top level of it ends up at the root of the live ISO, where the installer installs and enables it. Files in subdirectories of the artifact are not picked up.
+
+The input needs `iso: true` and `model: "generic"`. It cannot be combined with `sysext_dir` (a directory on the factory's own runner) or `generate_test_sysext` (the extensions of the Kairos repository's own tests). The job fails early with an error naming both inputs if you set them together, and also if the artifact has no `*.sysext.raw` file at its top level.
+
+```yaml
+jobs:
+  build-extension:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the extension
+        run: ./build-my-extension.sh out/my-extension.sysext.raw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-extensions
+          path: out/*.sysext.raw
+          if-no-files-found: error
+
+  build-iso:
+    needs: build-extension
+    uses: kairos-io/kairos/.github/workflows/reusable-factory.yaml@v4.3.0
+    with:
+      version: "v1.0.0"
+      base_image: "ubuntu:24.04"
+      model: "generic"
+      iso: true
+      sysext_artifact: my-extensions
+```
+
+The step summary of the build lists the extension files that went onto the ISO.
+
 Every input is documented in the `workflow_call` block at the top of [`reusable-factory.yaml`](https://github.com/kairos-io/kairos/blob/master/.github/workflows/reusable-factory.yaml), which is the authoritative list.
 
 ## Web UI
