@@ -40,7 +40,7 @@ AuroraBoot does not wait for reboots it did not start. If an `exec` script reboo
 
 AuroraBoot does not wait for a node that is offline when the batch reaches it. It starts the next online node instead and tries the offline one again each time a slot frees up. When only offline nodes are left to start and no other node is still running, they are marked `skipped`. A skipped node is not a failure and does not stop the batch.
 
-A node that received its command but then goes offline, or sends no heartbeat for two minutes, is marked `timed_out` once the batch timeout has passed since it started. A node that keeps sending heartbeats while it runs a long `exec` keeps its place until it reports. Stopping the batch does not release it, because the node already has its command.
+A node that received its command but then goes offline, or sends no heartbeat for two minutes, is marked `timed_out` once the come-back timeout has passed since it started. A node that keeps sending heartbeats while it runs a long `exec` keeps its place until it reports, as long as the batch runs. Once the batch stops, such a node gets the come-back timeout once more, counted from the stop. If it has not reported by then, it is marked `timed_out` even while it sends heartbeats, so a command that never reports does not hold the node forever.
 
 ## Node states
 
@@ -73,7 +73,7 @@ The batch page shows the command and its arguments, the settings, the number of 
 
 A stopped batch cannot be resumed. When a batch is no longer running and has nodes that ended `failed`, `timed_out`, `skipped` or `canceled`, the batch page offers **Start a new batch for the N remaining nodes**. This opens the command dialog with the same command, arguments and settings, and lets you leave out nodes, such as the one that failed.
 
-A node can take part in only one batch at a time. While a node is waiting, running or rebooting in a batch, AuroraBoot rejects a new batch that includes it, and it rejects an `upgrade`, `reset` or `reboot` sent to that node on its own. This holds for a stopped batch too, until the nodes that were already running finish.
+A node can take part in only one batch at a time. While a node is waiting, running or rebooting in a batch, AuroraBoot rejects a new batch that includes it, and it rejects an `upgrade`, `reset` or `reboot` sent to that node on its own. This holds for a stopped batch too, until the nodes that were already running finish or time out.
 
 ## API
 
@@ -106,7 +106,7 @@ curl -X POST "$AURORABOOT_URL/api/v1/nodes/commands" \
       }'
 ```
 
-Both endpoints return the batch record. They answer `400` when no node matches or a setting is negative, and `409` with the IDs of the busy nodes in `nodeIDs` when a node is still taking part in another batch.
+Both endpoints return the batch record. They answer `400` when no node matches, a setting is negative, or `rebootTimeoutSeconds` is longer than 7 days (`604800`), and `409` with the IDs of the busy nodes in `nodeIDs` when a node is still taking part in another batch.
 
 To follow and stop batches:
 
