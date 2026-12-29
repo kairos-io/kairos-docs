@@ -127,7 +127,7 @@ stages:
 
 Notice how we set the stage to be `boot.after`. That will run immediately after the `boot` stage has run, so we dont have to know where it will run and play with trying to disable it in the same stage and run into race problems, we can just use that substage to make sure that our configs runs after the default system ones.
 
-All the mentioned stages (`rootfs`, `initramfs`, `boot`, `fs`, `reconcile` and `network`) have `STAGE.before` and `STAGE.after` substages.
+All the mentioned stages (`rootfs`, `initramfs`, `mount-failure`, `boot`, `fs`, `reconcile` and `network`) have `STAGE.before` and `STAGE.after` substages.
 
 
 ### Stages during kairos-agent operations in detail
@@ -142,12 +142,34 @@ Read more about them in this page: [Stage modules](/docs/reference/stage_modules
 
 ### Sentinels
 
-When a Kairos boots it creates sentinel files in order to allow to execute cloud-init steps programmaticaly.
+During boot, immucore writes sentinel files under `/run/cos/` that say how the system booted. They are written before the `rootfs` stage runs, so every boot stage can check them.
 
-- /run/cos/recovery_mode is being created when booting from the recovery partition
-- /run/cos/live_mode is created when booting from the LiveCD
+One of these files names the boot mode:
 
-To execute a block using the sentinel files you can specify: `if: '[ -f "/run/cos/..." ]'`, for instance:
+- `/run/cos/active_mode`: booted the active system.
+- `/run/cos/passive_mode`: booted the passive (fallback) system.
+- `/run/cos/recovery_mode`: booted the recovery system.
+- `/run/cos/autoreset_mode`: booted the automatic reset entry, which resets the node from the recovery system.
+- `/run/cos/live_mode`: booted from the LiveCD or from netboot.
+
+These ones are added on top of it:
+
+- `/run/cos/uki_boot_mode`: Trusted Boot of an installed system.
+- `/run/cos/uki_install_mode`: Trusted Boot from install media.
+- `/run/cos/in_ram_mode`: the system runs from RAM (see [Run Kairos from RAM](/docs/installation/netboot#run-kairos-from-ram-with-local-persistent-data)). The boot mode file is `active_mode` in this case.
+- `/run/cos/write_protected`: the boot media is write-protected.
+
+To run a step only in one mode, check the file with `if`. For example, to run a command only when booting into recovery:
+
+```yaml
+name: "Recovery only"
+stages:
+  boot:
+    - name: "Say hello from recovery"
+      if: '[ -f "/run/cos/recovery_mode" ]'
+      commands:
+        - echo "Booted into recovery"
+```
 
 
 ## Default Kairos configs
