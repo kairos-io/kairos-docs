@@ -120,7 +120,15 @@ spec:
       # Run the upgrade
       mount --rbind /host/dev /dev
       mount --rbind /host/run /run
-      kairos-agent upgrade --source dir:/
+      UPGRADE_ROOTFS=$(mktemp -d)
+      mount --bind / "${UPGRADE_ROOTFS}"
+      UPGRADE_EXCLUDES=""
+      for f in /etc/resolv.conf /etc/hosts /etc/hostname; do
+        if [ ! -L "${UPGRADE_ROOTFS}${f}" ] && [ ! -s "${UPGRADE_ROOTFS}${f}" ]; then
+          UPGRADE_EXCLUDES="${UPGRADE_EXCLUDES} --exclude-path ${f}"
+        fi
+      done
+      kairos-agent upgrade --source "dir:${UPGRADE_ROOTFS}" ${UPGRADE_EXCLUDES}
 
       # Custom post-upgrade commands
       echo "Running post-upgrade tasks..."
@@ -150,6 +158,8 @@ spec:
   # Whether to stop creating new jobs when a job fails
   stopOnFailure: true
 ```
+
+The upgrade copies its source into the new system. Kubernetes mounts the pod's own `/etc/resolv.conf`, `/etc/hosts` and `/etc/hostname` over the image's files, so with `--source dir:/` the pod's cluster DNS settings end up on the node, and after the reboot the host resolves names through cluster DNS. A plain bind mount of `/` shows the image's own files without those mounts, so the script upgrades from that instead. When the image does not ship one of those files (Hadron images have no `/etc/resolv.conf` and create the link at boot), the runtime leaves an empty file in its place, and copying it would leave the node with an empty `resolv.conf`. The loop leaves out any of the three that is missing or empty. `NodeOpUpgrade` does the same in its generated script.
 
 ## Upgrade from c3os to Kairos
 
@@ -182,7 +192,15 @@ spec:
       # Run the upgrade
       mount --rbind /host/dev /dev
       mount --rbind /host/run /run
-      kairos-agent upgrade --source dir:/
+      UPGRADE_ROOTFS=$(mktemp -d)
+      mount --bind / "${UPGRADE_ROOTFS}"
+      UPGRADE_EXCLUDES=""
+      for f in /etc/resolv.conf /etc/hosts /etc/hostname; do
+        if [ ! -L "${UPGRADE_ROOTFS}${f}" ] && [ ! -s "${UPGRADE_ROOTFS}${f}" ]; then
+          UPGRADE_EXCLUDES="${UPGRADE_EXCLUDES} --exclude-path ${f}"
+        fi
+      done
+      kairos-agent upgrade --source "dir:${UPGRADE_ROOTFS}" ${UPGRADE_EXCLUDES}
 
   # Path where the node's root filesystem will be mounted
   hostMountPath: /host
