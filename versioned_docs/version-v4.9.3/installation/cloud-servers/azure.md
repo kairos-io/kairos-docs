@@ -64,4 +64,4 @@ On first boot, Kairos will reset to the specified image (or the booted image if 
 kairos-agent state get boot
 ```
 
-(It it reports `recovery_boot`, the system is still in the installation process. Wait a few minutes and try again.)
+(If it reports `recovery_boot`, the system is still in the installation process. Wait a few minutes and try again.)

@@ -82,4 +82,4 @@ Once the instance is running, you can access it via SSH. Make sure reset has com
 kairos-agent state get boot
 ```
 
-(It it reports `recovery_boot`, the system is still in the installation process. Wait a few minutes and try again.)
+(If it reports `recovery_boot`, the system is still in the installation process. Wait a few minutes and try again.)
