@@ -12,8 +12,13 @@ It generates a configuration file, which is later accessible after installation 
 
 ## From the boot menu
 
-When loading any Kairos ISOs, a GRUB menu, like the following will be displayed. To access the interactive installation, select the third entry (`kairos (interactive install)`).
-![Interactive](https://github.com/user-attachments/assets/46d76220-5375-45f4-a637-89623663fb14)
+When you boot a Kairos ISO, GRUB shows the menu below. The first entry, `Kairos (install)`, is the default and starts the installer.
+
+![Kairos ISO boot menu with Kairos (install) as the first entry](/images/interactive-install/grub-menu.png)
+
+If the configuration the node gets (bundled in the image, from a datasource or from `config_url`) sets `install.auto: true`, the node installs without asking anything. Otherwise the installer shows a welcome page. Press Enter to continue in the text installer, open one of the listed addresses from a browser on another machine to use the web installer, or press Ctrl+T for a shell.
+
+![Interactive installer welcome page with the web installer addresses](/images/interactive-install/welcome.png)
 
 
 
