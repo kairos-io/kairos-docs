@@ -37,7 +37,7 @@ kubectl wait --for=condition=Available deployment --timeout=2m -n cert-manager -
 First, add the kairos helm repository:
 
 ```bash
-helm repo add kairos https://kairos-io.github.io/helm-charts
+helm repo add kairos https://kairos-community.github.io/helm-charts
 helm repo update
 ```
 
@@ -74,7 +74,7 @@ They both need to agree on a secret, which is the `network_token` to be able to 
 
 ### Generating a network token
 
-Generating a network token is described in [the p2p section](/docs/installation/p2p)
+Generating a network token is described in [the p2p section](/docs/installation/p2p#network_token).
 
 ### Managed cluster
 
@@ -167,7 +167,7 @@ spec:
             - "proxy"
 ```
 
-Note: replace *YOUR_NETWORK_TOKEN_GOES_HERE* with the token generated with the `kairos-cli`.
+Note: replace *YOUR_NETWORK_TOKEN_GOES_HERE* with your network token.
 
 ### Control
 
@@ -209,7 +209,7 @@ spec:
             restartPolicy: OnFailure
 ```
 
-Note: replace *YOUR_NETWORK_TOKEN_GOES_HERE* with the token generated with the `kairos-cli` and used in the step above.
+Note: replace *YOUR_NETWORK_TOKEN_GOES_HERE* with the same network token used in the step above.
 
 ## Expose services
 
