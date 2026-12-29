@@ -106,8 +106,8 @@ For any of the Jetson models, `kairos-init`:
 - Wires up the Tegra kernel and initrd so `/boot/vmlinuz` and `/boot/initrd` point at the
   Tegra artifacts, not the generic Ubuntu ones.
 - Applies the [`12_nvidia.yaml`](https://github.com/kairos-io/kairos/blob/master/kairos-init/pkg/bundled/cloudconfigs/12_nvidia.yaml)
-  cloud-config. On a Jetson it sets the install, upgrade and reset system sizes, a 128 MiB EFI
-  partition, and keeps `/usr/local` on `COS_PERSISTENT`.
+  cloud-config. On a Jetson it sets the install, upgrade and reset system sizes and a 128 MiB EFI
+  partition.
 - Enables the required systemd services for the board.
 
 For Thor, the model also keeps QSPI boot firmware aligned with the image's L4T release:
