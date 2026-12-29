@@ -77,8 +77,8 @@ spec:
     matchLabels:
       kairos.io/managed: "true"
 
-  # The container image to use
-  image: {{< RegistryURL  >}}/{{< FlavorCode  >}}
+  # Any Kairos image works: the command only needs sh and grub2-editenv
+  image: {{< OCI variant="core" >}}
 
   # Custom command to execute
   command:
