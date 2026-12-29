@@ -256,15 +256,11 @@ docker run -v "$PWD"/cloud-config.yaml:/cloud-config.yaml \
 
 Results should be available under `build/` in the current directory:
 ```bash
-sudo ls -liah build/iso
+sudo ls -lh build
 #
-# total 778M
-# 34648528 drwx------ 2 root root 4.0K Feb  8 16:39 .
-# 34648526 drwxr-xr-x 5 root root 4.0K Feb  8 16:38 ..
-# 34648529 -rw-r--r-- 1 root root  253 Feb  8 16:38 config.yaml
-# 34649370 -rw-r--r-- 1 root root 389M Feb  8 16:38 kairos.iso
-# 34649372 -rw-r--r-- 1 root root 389M Feb  8 16:39 kairos.iso.custom.iso
-# 34649371 -rw-r--r-- 1 root root   76 Feb  8 16:39 kairos.iso.sha256
+# total 306M
+# -rw-r--r-- 1 root root 306M Dec 29 15:07 kairos-hadron-v0.6.3-core-amd64-generic-v4.7.0.iso
+# -rw-r--r-- 1 root root  116 Dec 29 15:07 kairos-hadron-v0.6.3-core-amd64-generic-v4.7.0.iso.sha256
 ```
 </TabItem>
 <TabItem value="github-releases" label="Github releases">
@@ -278,11 +274,11 @@ ls
 Build the ISO:
 ```bash
 docker run -v "$PWD"/build:/tmp/auroraboot -v /var/run/docker.sock:/var/run/docker.sock --rm -ti quay.io/kairos/auroraboot:{{< AuroraBootVersion >}} \
-                    --set "artifact_version={{< KairosVersion  >}}-{{< K3sVersionOCI  >}}" \
+                    --set "artifact_version={{< KairosVersion  >}}-k3s{{< K3sVersion  >}}" \
                     --set "release_version={{< KairosVersion  >}}" \
                     --set "flavor={{< FlavorCode  >}}" \
                     --set "flavor_release={{< FlavorReleaseCode  >}}" \
-                    --set "repository=kairos-io/provider-kairos" \
+                    --set "repository=kairos-io/kairos" \
                     --set "disable_http_server=true" \
                     --set "disable_netboot=true" \
                     --cloud-config /cloud-config.yaml \
@@ -292,22 +288,17 @@ docker run -v "$PWD"/build:/tmp/auroraboot -v /var/run/docker.sock:/var/run/dock
 Results should be available under `build/` in the current directory:
 
 ```bash
-sudo ls -liah build/iso
+sudo ls -lh build
 #
-# total 778M
-# 34648528 drwx------ 2 root root 4.0K Feb  8 16:39 .
-# 34648526 drwxr-xr-x 5 root root 4.0K Feb  8 16:38 ..
-# 34648529 -rw-r--r-- 1 root root  253 Feb  8 16:38 config.yaml
-# 34649370 -rw-r--r-- 1 root root 389M Feb  8 16:38 kairos.iso
-# 34649372 -rw-r--r-- 1 root root 389M Feb  8 16:39 kairos.iso.custom.iso
-# 34649371 -rw-r--r-- 1 root root   76 Feb  8 16:39 kairos.iso.sha256
+# total 418M
+# -rw-r--r-- 1 root root 418M Dec 29 15:06 kairos.iso
 ```
 
 </TabItem>
 </Tabs>
 
 
-The result process will write an iso `kairos.iso.custom.iso` under `build/iso`. That is the iso with our embedded cloud-config.
+AuroraBoot writes the ISO, with the cloud config embedded, straight into `build/`. Built from a container image, it is named after the image (for example `kairos-hadron-v0.6.3-core-amd64-generic-v4.7.0.iso`). Downloaded from a release, it is `kairos.iso`. The commands below use `build/kairos.iso`; change it to the name of your ISO.
 
 #### 2. Run the image
 
@@ -322,7 +313,7 @@ The iso now is ready to be written to USB stick with either `dd` or with [Balena
   **From the command line using the `dd` command**
 
   ```bash
-  dd if=build/kairos.iso.custom.iso of=/path/to/dev bs=4MB
+  dd if=build/kairos.iso of=/path/to/dev bs=4MB
   ```
 
   or with [BalenaEtcher](https://www.balena.io/etcher).
@@ -337,7 +328,7 @@ This would be the way to start it via the command line, but you can also use the
     virt-install --name my-first-kairos-vm \
             --vcpus 1 \
             --memory 1024 \
-            --cdrom build/kairos.iso.custom.iso \
+            --cdrom build/kairos.iso \
             --disk size=30 \
             --os-variant opensuse-factory \
             --virt-type kvm
