@@ -51,7 +51,9 @@ RUN --mount=type=bind,from=quay.io/kairos/kairos-init:{{< KairosInitVersion >}},
 
 # Ensure the base rootfs contains NO firmware
 # (Kernel firmware will be provided by a sysext at boot.)
-RUN apt-get remove -y linux-firmware
+# On Ubuntu 24.04 the firmware ships in many linux-firmware-* packages,
+# so remove all of them. CPU microcode is a separate package and stays.
+RUN apt-get purge -y 'linux-firmware*'
 ```
 
 Build and tag the image:
