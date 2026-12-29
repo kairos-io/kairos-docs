@@ -29,16 +29,19 @@ The process will generate an EFI file which we will pack into a container image 
 ```bash {class="only-flavors=Ubuntu+24.04,Fedora+40"}
 CONTAINER_IMAGE={{< OCI variant="core" >}}
 
-docker run --rm -v $PWD/keys:/keys -v $PWD:/work -ti {{< RegistryURL  >}}/auroraboot:{{< AuroraBootVersion  >}} build-uki -t container --public-keys /keys --tpm-pcr-private-key $PATH_TO_TPM_KEY --sb-key $PATH_TO_SB_KEY --sb-cert $PATH_TO_SB_CERT $CONTAINER_IMAGE
+docker run --rm -v $PWD/keys:/keys -v $PWD:/work -ti {{< RegistryURL  >}}/auroraboot:{{< AuroraBootVersion  >}} build-uki -t container -d /work --public-keys /keys --tpm-pcr-private-key $PATH_TO_TPM_KEY --sb-key $PATH_TO_SB_KEY --sb-cert $PATH_TO_SB_CERT $CONTAINER_IMAGE
 ```
+
+`-d /work` writes the tarball to the current directory. Without it the file stays inside the AuroraBoot container and is removed with it.
 
 2. Push the upgrade image to a registry
 
+The tarball is named after the OS in the source image, for example `kairos-hadron-v0.6.3-core-amd64-generic-v4.7.0-uki.tar`. The image inside it is called `kairos.tar:latest`, or `<NAME>.tar:latest` when you pass `--name <NAME>` to `build-uki`. Tag it with your registry name before pushing:
+
 ```bash
-# Now you can load upgrade_image.tar to a registry and use it with kairos-agent
-docker load -i *.tar
-#401b8e83daf6: Loading layer [==================================================>]  1.263GB/1.263GB
-# Loaded image: kairos_uki:v3.0.0-alpha2
+docker load -i *-uki.tar
+# Loaded image: kairos.tar:latest
+docker tag kairos.tar:latest <IMAGE_NAME>
 docker push <IMAGE_NAME>
 ```
 
@@ -64,12 +67,12 @@ Since that image only contains the EFI files for the upgrade and in order to be 
 defined on the cluster, we will create an image that can be used to start a Pod and also contains
 the efi and conf files for the upgrade.
 
-Assuming an upgrade image named `acme.com/acme/kairosUpgradeImage` was built using a Kairos
+Assuming an upgrade image named `acme.com/acme/kairos` was built using a Kairos
 image named `acme.com/acme/baseImage`, the following
 dockerfile will create an image that can be used to start a Plan for upgrade:
 
 ```
-FROM acme.com/acme/kairos as upgradeImage
+FROM acme.com/acme/kairos AS upgradeImage
 FROM acme.com/acme/baseImage
 COPY --from=upgradeImage / /trusted-boot
 ```
@@ -90,7 +93,7 @@ spec:
       kairos.io/managed: "true"
 
   # The container image containing the upgrade files
-  image: "planImage"
+  image: "planImage:vx.y.z"
 
   # Custom command to execute the trusted boot upgrade
   command:
