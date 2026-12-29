@@ -6,11 +6,46 @@ date: 2022-11-13
 description: Use the WebUI at boot to drive the installation
 ---
 
-By default when running the LiveCD, or during installation, Kairos will start a WebUI in the background, listening by default on the `8080` port:
+When you boot the live ISO with the default `Kairos (install)` entry, the
+[interactive installer](./interactive.md) starts on the console, and next to it a
+web installer that listens on port `8080` on every network interface. The
+installer's welcome screen lists the addresses it answers on, with a QR code
+for a phone. Both installers drive the same install, so use whichever is
+closer.
 
-![WebUI](https://user-images.githubusercontent.com/2420543/214573939-31f887b8-890c-4cce-a02a-0100198ea7d9.png)
+![Kairos web installer, first step of the wizard](/images/webui/wizard.png)
 
-The WebUI has an input form that accepts the `YAML` config file, features a syntax highlighter and a `YAML` syntax checker. You can find a [full example in our documentation](/docs/reference/configuration) or navigate to our [examples section](../../examples).
+The WebUI is a step-by-step wizard with the same steps as the terminal
+installer: the disk to install to, a user and password, SSH keys, the hostname,
+timezone and keyboard, system extensions, provider settings when the image has
+a provider, and what to do when the install finishes. Each answer is checked as
+you go. The last step, **Review and install**, shows the cloud config the
+answers make. You can edit it by hand there before you install, and it is
+checked against the schema. You can find a [full example in our
+documentation](/docs/reference/configuration) or navigate to our [examples
+section](../../examples).
+
+The plain `kairos-agent install` flow and a configuration with
+`install.auto: true` install without asking anything, so they serve no WebUI.
+
+## Settings
+
+The WebUI reads its settings from `/etc/kairos/agent.yaml` when it starts. An
+image can ship that file, or a cloud config can write it in the `boot` stage,
+as the token example below does. All keys are optional:
+
+```yaml
+webui:
+  # Do not start the WebUI at all. The terminal installer still runs.
+  disable: false
+  # Where to listen. The default is ":8080", every interface.
+  listen_address: ":8080"
+  # Ask every request for this token. Empty, the default, leaves it open.
+  token: ""
+mcp:
+  # Do not serve the MCP endpoint described below.
+  disable: false
+```
 
 ## Requiring a token
 
@@ -65,3 +100,10 @@ cannot read the traffic, not from somebody who can. Treat it as a way to keep
 the wrong machine from being installed on a trusted network, not as a way to
 expose the installer to an untrusted one.
 :::
+
+## Driving the install from an agent
+
+The WebUI also serves a [Model Context Protocol](https://modelcontextprotocol.io)
+endpoint at `/mcp` on the same address, so an AI agent or another MCP client can
+drive the install. It sits behind the same token as the browser pages. Set
+`mcp.disable: true` to turn it off and keep the browser installer.
