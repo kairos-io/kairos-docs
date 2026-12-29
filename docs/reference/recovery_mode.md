@@ -5,7 +5,7 @@ sidebar_position: 7
 date: 2022-11-13
 ---
 
-Kairos remote recovery hands the console to `kairos-agent recovery`, which prints a network token as a QR code and waits for `kairosctl bridge` to connect over it. Use it to regain access, with assistance, to a machine you have lost access to.
+Kairos remote recovery hands the console to `kairos-agent recovery`, which prints a network token as a QR code and waits for `provider-kairos bridge` to connect over it. Use it to regain access, with assistance, to a machine you have lost access to.
 
 Remote recovery runs from the live media only. An installed system keeps its own local `recovery` GRUB entry, which boots the recovery image on the machine itself and needs no second machine to drive it. From there you can reset the A/B partitions with `kairos-agent reset`, logging in with the user and password set during setup, and run other operations on the machine itself. That entry is unaffected by this page.
 
@@ -17,7 +17,7 @@ Remote recovery used to be a GRUB entry of its own, `kairos (remote recovery mod
 
 ## Start remote recovery
 
-Boot the Kairos ISO and select `kairos (interactive install)` from the boot menu.
+Boot the Kairos ISO and select `Kairos (install)` from the boot menu.
 
 On the installer's welcome page, press `r`.
 
@@ -31,7 +31,7 @@ At this stage, take a screenshot or a photo and save the image with the QR code.
 
 ## Connect to the machine
 
-In the another machine that you are using to connect to your server, (your workstation, a jumpbox, or other) use the [provider CLI](/docs/reference/kairosctl/) to connect over the remote machine:
+On the machine you connect from (your workstation, a jumpbox, or other), use the [provider CLI](/docs/reference/kairosctl/) to connect to the remote machine:
 
 ```
 $ ./provider-kairos bridge --qr-code-image /path/to/image.png
@@ -47,6 +47,6 @@ $ ./provider-kairos bridge --qr-code-image /path/to/image.png
  INFO   Bootstrapping DHT
 ```
 
-At this point, the bridge should start, and you should be able to see connection messages in the terminal. You can connect to the remote machine by using `ssh` and pointing it locally at `127.0.0.1:2200`. The username is not relevant, the password is print from the CLI.
+At this point, the bridge should start, and you should be able to see connection messages in the terminal. You can connect to the remote machine by using `ssh` and pointing it locally at `127.0.0.1:2200`. The username is not relevant, the password is printed by the CLI.
 
 The bridge operates in the foreground, so you have to shut it down by using CTRL-C.
