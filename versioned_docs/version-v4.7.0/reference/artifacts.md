@@ -67,7 +67,7 @@ This nomenclature for container images lacks some information for the following 
 
 1. All version information (kairos, k3s, etc) is in the tag. This makes it easier to publish
    new versions under the same container repository.
-3. The name Kairos is already part of the repository name, so it is not included in the image name.
+2. The name Kairos is already part of the repository name, so it is not included in the image name.
 
 ### Examples
 
@@ -107,3 +107,5 @@ Where:
 - kairos-v4.4.0-linux-amd64.tar.gz
 - provider-kairos-v4.4.0-linux-arm64.tar.gz
 - kairos-installer-v4.4.0-linux-amd64-fips.tar.gz
+
+The AuroraBoot binary is the exception. It is named `auroraboot_<version>_linux_<arch>.tar.gz`, with no `v` in the version, and is built for `amd64` and `arm64`, for example `auroraboot_4.7.0_linux_amd64.tar.gz`.
