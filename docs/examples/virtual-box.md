@@ -24,7 +24,8 @@ If you don't already have an ISO to boot, you can create one using the following
 
 set -e
 
-IMAGE="${IMAGE:-{{< RegistryURL  >}}/ubuntu:24.04-core-amd64-generic-{{< KairosVersion  >}}-uki}"
+BASE_IMAGE="${BASE_IMAGE:-ubuntu:24.04}"
+KAIROS_INIT_IMAGE="{{< RegistryURL >}}/kairos-init:{{< KairosInitVersion >}}"
 AURORABOOT_IMAGE="{{< RegistryURL  >}}/auroraboot:{{< AuroraBootVersion >}}"
 OUTDIR=$PWD/build
 
@@ -85,7 +86,9 @@ EOF
 
 buildBaseImage() {
   docker build -t kairos-localai - <<EOF
-  FROM $IMAGE
+  FROM $BASE_IMAGE
+  RUN --mount=type=bind,from=$KAIROS_INIT_IMAGE,src=/kairos-init,dst=/kairos-init \
+      /kairos-init -t true --version 1.0.0 && /kairos-init validate -t true
   RUN curl -L -o localai https://github.com/mudler/LocalAI/releases/download/v2.22.1/local-ai-Linux-x86_64
   RUN chmod +x localai
   RUN mv localai /usr/bin/localai
@@ -128,8 +131,8 @@ echo "Fixing permissions" && fixPermissions
 echo "Moving iso to current dir" && moveISOFile
 ```
 
-If the script succeeds, you will find a `.iso` file inside `$PWD/build` and a
-keys directory with the UEFI keys used to sign the image.
+If the script succeeds, you will find the ISO at `$PWD/kairos.iso` and the UEFI
+keys used to sign it in `$PWD/build/keys`.
 
 ## Create a VM
 
@@ -208,7 +211,7 @@ createVM() {
     # Probably because it needs the cdrom to enroll some of the keys except the PK (?)
     VBoxManage startvm "$VM_NAME" --type=headless && sleep 3
     VBoxManage controlvm "$VM_NAME" poweroff && sleep 3
-    VBoxManage modifynvram $VM_NAME enrollpk ‑‑platform‑key=$PWD/build/keys/PK.der ‑‑owner‑uuid=KairosKeys
+    VBoxManage modifynvram $VM_NAME enrollpk --platform-key=$PWD/build/keys/PK.der --owner-uuid=KairosKeys
 }
 
 usage() {
