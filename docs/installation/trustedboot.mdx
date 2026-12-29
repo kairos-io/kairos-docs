@@ -263,13 +263,17 @@ docker run -ti --rm -v $PWD/system-extensions:/system-extensions -v $PWD/build:/
 
 Included in the artifact will be a configuration file. On the installation/upgrade media, it is called `norole.conf` but once it has been installed it will be named `active.conf`, `passive.conf` or `recovery.conf` which represents the configuration for the "cos", "fallback" and "recovery" images respectively.
 
-This configuration file includes the "title" of the artifact in the boot menu and the location of the "efi" file to boot. Here's an example:
+This configuration file includes the "title" of the artifact in the boot menu, the location of the EFI file to boot (the `uki` key), and the "sort-key" that orders the entries in the menu. Here's an example:
 
 ```
 # cat /efi/loader/entries/active.conf
-efi /EFI/kairos/active.efi
 title Kairos
+sort-key 0001
+uki /EFI/kairos/active.efi
+profile 0
 ```
+
+The installer rewrites this file, so the lines can be in a different order on your system.
 
 ### Branding
 
@@ -286,8 +290,10 @@ Your config file should look now like this:
 
 ```
 # cat /efi/loader/entries/active.conf
-efi /EFI/kairos/active.efi
 title My Awesome OS
+sort-key 0001
+uki /EFI/kairos/active.efi
+profile 0
 ```
 
 You can use a custom boot splash screen by specifying the  `--splash` flag when calling auroraboot.
@@ -306,16 +312,18 @@ Remember when you build upgrade mediums, to also add your branding, otherwise th
 :::
 ### Version and cmdline in the config files
 
-In addition to having the "title" and "efi" attributes, you can include in the config files the OS "version" and "cmdline". To do so, pass `--include-version-in-config` or `--include-cmdline-in-config` flags to auroraboot.
+In addition to having the "title" and "uki" attributes, you can include in the config files the OS "version" and "cmdline". To do so, pass `--include-version-in-config` or `--include-cmdline-in-config` flags to auroraboot.
 
 :::tip Info
 The cmdline, will only show what is different between the default cmdline and the currently used cmdline. If you pass `--include-cmdline-in-config` to a default installation, the attribute cmdline will be empty.
 :::
 ```
-cmdline awesome=true
 title Awesome OS
-efi /EFI/kairos/active.efi
+sort-key 0001
+uki /EFI/kairos/active.efi
+profile 0
 version {{< KairosVersion >}}
+cmdline awesome=true
 ```
 
 
@@ -467,7 +475,7 @@ install:
 
 The ISO installer images can be used to install additional content in the encrypted portion of the disk.
 
-The osbuilder image can overlay additional files into the iso. For example specify `--overlay-iso /additional/path` to have added the files in the folder inside the ISO. The content can be accessed during installation in `/run/initramfs/live`.
+`auroraboot build-uki` can overlay additional files into the ISO. For example specify `--overlay-iso /additional/path` to have added the files in the folder inside the ISO. The content can be accessed during installation in `/run/initramfs/live`.
 For example, to install content of the ISO inside the OEM partition, and to restore those after a reset we can use the following cloud config:
 
 ```yaml
