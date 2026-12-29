@@ -271,6 +271,14 @@ upgrade:
     source: "oci:.."
     size: 5000
 
+  # Paths in the new image to leave out of the upgrade, from the image root.
+  # A leading / is optional, an excluded directory drops everything in it,
+  # and * and ? are globs that do not cross /.
+  # Same as `kairos-agent upgrade --exclude-path`.
+  excluded-paths:
+    - /var/lib/foo
+    - etc/*.conf
+
   # Creates these dirs in the rootfs during upgrade. As the rootfs is RO from boot, sometimes we find that we
   # some applications want to write to non-standard paths like /data
   # If that dir is not already in the rootfs it makes it difficult to create that path on an RO system
