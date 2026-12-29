@@ -197,7 +197,7 @@ To install `kcrypt-challenger` on a Kubernetes cluster with `helm`, you can use 
 
 ```
 # Install the helm repository
-helm repo add kairos https://kairos-io.github.io/helm-charts
+helm repo add kairos https://kairos-community.github.io/helm-charts
 helm repo update
 
 # Install the Kairos CRDs
@@ -206,8 +206,9 @@ helm install kairos-crd kairos/kairos-crds
 # Deploy the KMS challenger
 helm install kairos-challenger kairos/kairos-challenger --set service.challenger.type="NodePort"
 
-# we can also set up a specific port and a version:
-# helm install kairos-challenger kairos/kairos-challenger --set image.tag="v0.2.2" --set service.challenger.type="NodePort" --set service.challenger.nodePort=30000
+# we can also set a specific port and a version. The challenger image is
+# released with Kairos, so image.tag takes a Kairos release tag:
+# helm install kairos-challenger kairos/kairos-challenger --set image.tag="v4.7.0" --set service.challenger.type="NodePort" --set service.challenger.nodePort=30000
 ```
 
 A service must be used to expose the challenger. If using the node port, we can retrieve the address with:
